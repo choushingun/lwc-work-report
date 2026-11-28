@@ -99,6 +99,7 @@
         <members>personalSetting</members>
         <members>resume</members>
         <members>resumeContactInfo</members>
+        <members>resumeDetailDialog</members>
         <members>resumeEducation</members>
         <members>resumeProject</members>
         <members>resumeSkill</members>

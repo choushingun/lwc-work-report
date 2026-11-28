@@ -81,6 +81,12 @@ export default class YearMonthPicker extends LightningElement {
     this.errorMessage = '';
   }
 
+  // 入力欄にフォーカスする(ダイアログを開いたときなど)
+  @api
+  focus() {
+    this.template.querySelector('input')?.focus();
+  }
+
   // 入力チェック(正しくない年月・範囲外・必須の未入力はエラーを表示して false)
   @api
   reportValidity() {

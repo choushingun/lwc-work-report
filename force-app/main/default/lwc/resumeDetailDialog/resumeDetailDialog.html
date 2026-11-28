@@ -1,0 +1,187 @@
+<template>
+  <section
+    role="dialog"
+    tabindex="-1"
+    aria-modal="true"
+    aria-labelledby="detail-dialog-heading"
+    class="slds-modal slds-fade-in-open slds-modal_medium"
+    onkeydown={handleKeyDown}
+  >
+    <div class="slds-modal__container dialog">
+      <c-spinner lwc:if={isLoading} inline></c-spinner>
+      <div class="slds-modal__header dialog-header">
+        <lightning-button-icon
+          class="dialog-close"
+          icon-name="utility:close"
+          variant="bare"
+          size="large"
+          alternative-text="閉じる"
+          title="閉じる"
+          disabled={isLoading}
+          onclick={handleClose}
+        ></lightning-button-icon>
+        <h1 id="detail-dialog-heading" class="slds-modal__title">{title}</h1>
+      </div>
+      <div class="slds-modal__content slds-p-around_medium">
+        <div
+          lwc:if={errorMessage}
+          class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small"
+          role="alert"
+        >
+          {errorMessage}
+        </div>
+        <div lwc:if={noticeMessage} class="slds-notify slds-notify_alert notice" role="status">{noticeMessage}</div>
+
+        <lightning-layout multiple-rows>
+          <!-- 開始年月・終了年月は年月で入力する(年月選択は項目名を表示しないため、項目名をここで表示する) -->
+          <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+            <div class="slds-form-element month-field">
+              <span class="slds-form-element__label"> <abbr class="slds-required" title="必須">*</abbr>開始年月 </span>
+              <c-year-month-picker
+                class="detail-input start-year-month"
+                label="開始年月"
+                data-field="startYearMonth"
+                value={startYearMonth}
+                required
+                onchange={handleInputChange}
+              ></c-year-month-picker>
+            </div>
+          </lightning-layout-item>
+          <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+            <div class="slds-form-element month-field">
+              <span class="slds-form-element__label">終了年月</span>
+              <c-year-month-picker
+                class="detail-input"
+                label="終了年月"
+                data-field="endYearMonth"
+                value={endYearMonth}
+                min={startYearMonth}
+                max={endYearMonthMax}
+                onchange={handleInputChange}
+              ></c-year-month-picker>
+              <div class="slds-form-element__help month-help">作業中の場合は未入力(作業期間は「現在」と表示)</div>
+            </div>
+          </lightning-layout-item>
+          <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+            <lightning-input
+              class="detail-input"
+              label="業種"
+              data-field="industryType"
+              value={industryType}
+              max-length="20"
+              onchange={handleInputChange}
+            ></lightning-input>
+          </lightning-layout-item>
+          <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+            <lightning-combobox
+              class="detail-input"
+              label="担当"
+              data-field="role"
+              value={role}
+              options={roleOptions}
+              onchange={handleInputChange}
+            ></lightning-combobox>
+          </lightning-layout-item>
+          <lightning-layout-item size="12" padding="horizontal-small">
+            <lightning-textarea
+              class="detail-input subject"
+              label="システム名"
+              data-field="subject"
+              value={subject}
+              max-length="255"
+              onchange={handleInputChange}
+            ></lightning-textarea>
+          </lightning-layout-item>
+          <lightning-layout-item size="12" padding="horizontal-small">
+            <lightning-input
+              class="detail-input"
+              label="開発/運用環境"
+              data-field="environment"
+              value={environment}
+              max-length="50"
+              onchange={handleInputChange}
+            ></lightning-input>
+          </lightning-layout-item>
+          <template for:each={languages} for:item="item">
+            <lightning-layout-item key={item.key} size="12" small-device-size="4" padding="horizontal-small">
+              <lightning-input
+                class="detail-input"
+                label={item.label}
+                data-field="languages"
+                data-key={item.key}
+                value={item.value}
+                max-length="20"
+                onchange={handleItemChange}
+              ></lightning-input>
+            </lightning-layout-item>
+          </template>
+          <template for:each={tools} for:item="item">
+            <lightning-layout-item key={item.key} size="12" small-device-size="4" padding="horizontal-small">
+              <lightning-input
+                class="detail-input"
+                label={item.label}
+                data-field="tools"
+                data-key={item.key}
+                value={item.value}
+                max-length="20"
+                onchange={handleItemChange}
+              ></lightning-input>
+            </lightning-layout-item>
+          </template>
+        </lightning-layout>
+
+        <!-- 作業範囲(項目名は他の項目と同じく上に置き、右端にすべて選択を置く。
+             選択肢は枠で囲み、画面幅に合わせて2～5列で並べる) -->
+        <div class="slds-p-horizontal_small work-range-field" role="group" aria-labelledby="work-range-label">
+          <div class="work-range-header">
+            <span id="work-range-label" class="slds-form-element__label">作業範囲</span>
+            <!-- すべて選択(ラベルの右にチェックボックスを置く。すべて選択中はチェックが付く) -->
+            <div class="work-range-all">
+              <span class="work-range-all-label">すべて選択</span>
+              <lightning-input
+                type="checkbox"
+                class="work-range-all-checkbox"
+                label="すべて選択"
+                variant="label-hidden"
+                checked={isAllWorkRangesChecked}
+                onchange={handleAllWorkRangesChange}
+              ></lightning-input>
+            </div>
+          </div>
+          <div class="work-range-box">
+            <template for:each={workRangeItems} for:item="item">
+              <lightning-input
+                key={item.value}
+                type="checkbox"
+                class="work-range"
+                label={item.label}
+                data-value={item.value}
+                checked={item.checked}
+                onchange={handleWorkRangeChange}
+              ></lightning-input>
+            </template>
+          </div>
+        </div>
+      </div>
+      <div class="slds-modal__footer dialog-footer">
+        <button class="slds-button slds-button_neutral" disabled={isLoading} onclick={handleClose}>キャンセル</button>
+        <button lwc:if={isNew} class="slds-button slds-button_neutral" disabled={isLoading} onclick={handleSaveAndNew}>
+          保存して新規
+        </button>
+        <button class="slds-button slds-button_brand" disabled={isLoading} onclick={handleSave}>保存</button>
+      </div>
+    </div>
+  </section>
+  <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+
+  <!-- 入力内容破棄の確認(Escキーが入力ダイアログに伝わらないよう、section の外に置く) -->
+  <c-confirm-dialog
+    lwc:if={showDiscardConfirm}
+    title="入力内容の破棄"
+    messages={discardMessages}
+    confirm-label="はい"
+    cancel-label="いいえ"
+    onconfirm={handleDiscardConfirm}
+    onclose={handleDiscardCancel}
+  ></c-confirm-dialog>
+</template>

@@ -31,17 +31,6 @@
   padding-right: 0.75rem;
 }
 
-/* 見出しの右端にボタンを置く(履歴詳細の新規作成) */
-.section-title-with-button {
-  justify-content: space-between;
-  padding-right: 0.5rem;
-}
-
-.section-title-with-button lightning-button {
-  font-size: 0.8125rem;
-  font-weight: 400;
-}
-
 .section-body {
   padding-top: 0.75rem;
 }
@@ -117,7 +106,7 @@
   margin-left: -1px;
 }
 
-/* アクションボタンのアイコン色(参照:青、複製:グレー、削除:赤) */
+/* アクションボタンのアイコン色(編集:青、複製:グレー、削除:赤) */
 .icon-view {
   --slds-c-icon-color-foreground-default: #0176d3;
 }
@@ -128,4 +117,16 @@
 
 .icon-delete {
   --slds-c-icon-color-foreground-default: var(--lwc-colorTextError, #ea001e);
+}
+
+/* 一覧(ページング)とカードの下端の間に余白を空ける(勤務表一覧画面と同じ) */
+.card-body {
+  padding-bottom: 1.5rem;
+}
+
+/* 共通ダイアログ(画面を離れるときの確認など)は履歴詳細の入力ダイアログより前面に出す
+   (同じ z-index だと共通ダイアログの背景が入力ダイアログの下になり、境目が分からなくなる) */
+c-confirm-dialog {
+  position: relative;
+  z-index: 9100;
 }

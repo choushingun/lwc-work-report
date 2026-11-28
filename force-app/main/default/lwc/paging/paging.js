@@ -19,8 +19,6 @@ export default class Paging extends LightningElement {
   @api pageSize = MIN_PAGE_SIZE;
   @api disabled = false;
 
-  pageSizeOptions = PAGE_SIZE_OPTIONS;
-
   get totalPages() {
     return Math.max(1, Math.ceil(this.totalCount / this.pageSize));
   }
@@ -36,8 +34,9 @@ export default class Paging extends LightningElement {
     return `${start}-${end}/${this.totalCount}`;
   }
 
-  get pageSizeValue() {
-    return `${this.pageSize}`;
+  // 選択リストの選択肢(現在のページサイズを選択状態にする)
+  get pageSizeOptions() {
+    return PAGE_SIZE_OPTIONS.map((option) => ({ ...option, selected: option.value === `${this.pageSize}` }));
   }
 
   get hasPaging() {
@@ -54,7 +53,7 @@ export default class Paging extends LightningElement {
 
   // ページサイズを変えたら1ページ目に戻す
   handlePageSizeChange(event) {
-    this.notify(1, Number(event.detail.value));
+    this.notify(1, Number(event.target.value));
   }
 
   handlePrevious() {

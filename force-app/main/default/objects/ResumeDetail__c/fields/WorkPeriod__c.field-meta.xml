@@ -2,10 +2,10 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>WorkPeriod__c</fullName>
     <externalId>false</externalId>
-    <formula>TEXT(YEAR(StartDate__c)) &amp; &apos;/&apos; &amp; LPAD(TEXT(MONTH(StartDate__c)),2,&apos;0&apos;)
+    <formula>LEFT(StartYearMonth__c, 4) &amp; &apos;/&apos; &amp; RIGHT(StartYearMonth__c, 2)
 &amp; &apos;～&apos;
-&amp; IF(ISNULL(EndDate__c), &apos;現在&apos;, TEXT(YEAR(EndDate__c)) &amp; &apos;/&apos; &amp; LPAD(TEXT(MONTH(EndDate__c)),2,&apos;0&apos;))</formula>
-    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+&amp; IF(ISBLANK(EndYearMonth__c), &apos;現在&apos;, LEFT(EndYearMonth__c, 4) &amp; &apos;/&apos; &amp; RIGHT(EndYearMonth__c, 2))</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
     <label>作業期間</label>
     <required>false</required>
     <trackTrending>false</trackTrending>

@@ -1,0 +1,207 @@
+/**
+ * 履歴書ファイル(Excel)の作成
+ *
+ * テンプレート(静的リソース Resume。シート「履歴書」)に履歴書の情報(ResumeController.getExportData の結果)を
+ * 書き込み、Base64文字列で返す。Excelの操作は静的リソース XlsxPopulate(xlsx-populate)を使う(勤務表ファイルと同じ方式)。
+ * 現在は業務履歴(履歴詳細)のみ書き込む。
+ *
+ * 業務履歴はテンプレートの1行(28行目)に1件ずつ書き込み、2件目以降は書式(スタイル・結合・行の高さ)を下の行に複製する。
+ * xlsx-populate には行の書式の複製がないため、セルのスタイルIDと結合範囲は内部の値を使って複製する。
+ */
+import { loadScript } from 'lightning/platformResourceLoader';
+import XLSX_POPULATE from '@salesforce/resourceUrl/XlsxPopulate';
+import RESUME_TEMPLATE from '@salesforce/resourceUrl/Resume';
+
+export async function createResumeFile(component, data) {
+  await loadScript(component, XLSX_POPULATE);
+  const response = await fetch(RESUME_TEMPLATE);
+  if (!response.ok) {
+    throw new Error('履歴書のテンプレートを取得できませんでした。');
+  }
+  const workbook = await window.XlsxPopulate.fromDataAsync(await response.arrayBuffer());
+  writeResume(workbook.sheet(0), data);
+  return workbook.outputAsync({ type: 'base64' });
+}
+
+// 書式を複製する列の範囲(A～AN列)
+const LAST_COLUMN = 40;
+
+// 業務履歴(1件1行)・作業範囲の列(見出しの表示名と一致する選択肢に●を付ける)
+const DETAIL_ROW = 28;
+const WORK_RANGE_HEADER_ROW = 27;
+const WORK_RANGE_COLUMNS = ['AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL'];
+// 「スキルなど」に書き込む項目(開発言語・DB、開発ツール)
+// 見出しの下に入力のある項目を1行ずつ並べる(入力がない見出しは出さない)
+const SKILL_GROUPS = [
+  { title: '【言語・DB】', fields: ['DevelopeLanguageDb1__c', 'DevelopeLanguageDb2__c', 'DevelopeLanguageDb3__c'] },
+  { title: '【ツール】', fields: ['DevelopeTool1__c', 'DevelopeTool2__c', 'DevelopeTool3__c'] }
+];
+// 上寄せにする列(プロジェクト名称・スキルなど)
+const TOP_ALIGNED_COLUMNS = ['J', 'X'];
+// 印刷範囲(最終行は業務履歴の件数に合わせる)
+const PRINT_AREA_COLUMNS = ['A', 'AM'];
+
+// 行の高さの計算(業務履歴の文字はすべて9pt)
+// Excelは結合セルの内容で行の高さを自動調整しないため、文字数・改行と列幅から必要な行数を見積もって高さを設定する。
+// 列幅の単位は標準フォント(12pt)の数字1文字分で、9ptの半角は約0.75、全角は約1.5になる
+const HALF_CHAR_WIDTH = 0.75;
+const FULL_CHAR_WIDTH = 1.5;
+// セルの左右の余白(列幅の単位)
+const CELL_PADDING_WIDTH = 0.5;
+// 1行の高さ・上下の余白(pt)
+const LINE_HEIGHT = 12;
+const ROW_PADDING_HEIGHT = 4;
+
+export function writeResume(sheet, data) {
+  writeDetails(sheet, data.details ?? [], data.workRangeOptions ?? []);
+}
+
+// 業務履歴
+function writeDetails(sheet, details, workRangeOptions) {
+  for (let index = 1; index < details.length; index++) {
+    copyRowFormat(sheet, DETAIL_ROW, DETAIL_ROW + index);
+  }
+  const lastRow = DETAIL_ROW + Math.max(details.length, 1) - 1;
+  sheet.definedName(
+    '_xlnm.Print_Area',
+    `'${sheet.name()}'!$${PRINT_AREA_COLUMNS[0]}$1:$${PRINT_AREA_COLUMNS[1]}$${lastRow}`
+  );
+
+  // 作業範囲の列(見出しの表示名 → 選択肢の値)
+  const workRangeColumns = WORK_RANGE_COLUMNS.map((column) => {
+    const header = normalize(sheet.cell(`${column}${WORK_RANGE_HEADER_ROW}`).value());
+    return { column, option: workRangeOptions.find((option) => normalize(option.label) === header) };
+  }).filter(({ option }) => option);
+
+  // 業務履歴の行の各セルの幅(結合セルは結合した列の幅の合計。列番号 → 幅)
+  const cellWidths = getCellWidths(sheet, DETAIL_ROW);
+
+  details.forEach((detail, index) => {
+    const row = DETAIL_ROW + index;
+    sheet.cell(`C${row}`).value(index + 1);
+    const end = detail.EndYearMonth__c ? formatYearMonth(detail.EndYearMonth__c) : '現在';
+    // 期間は「開始年月」「～」「終了年月」の3行にする
+    setText(sheet.cell(`D${row}`), `${formatYearMonth(detail.StartYearMonth__c)}\n～\n${end}`);
+    setText(sheet.cell(`H${row}`), detail.Role__c);
+    setText(sheet.cell(`I${row}`), detail.IndustryType__c);
+    setText(sheet.cell(`J${row}`), detail.Subject__c ? `■${detail.Subject__c}` : '');
+    setText(sheet.cell(`U${row}`), detail.Environment__c?.replaceAll('/', '\n'));
+    setText(sheet.cell(`X${row}`), formatSkills(detail));
+    TOP_ALIGNED_COLUMNS.forEach((column) => sheet.cell(`${column}${row}`).style('verticalAlignment', 'top'));
+    const workRanges = new Set((detail.WorkRange__c ?? '').split(';'));
+    workRangeColumns.forEach(({ column, option }) => {
+      if (workRanges.has(option.value)) {
+        sheet.cell(`${column}${row}`).value('●');
+      }
+    });
+    fitRowHeight(sheet, row, cellWidths);
+  });
+}
+
+// スキルなど(【言語・DB】【ツール】の見出しの下に1行ずつ。項目の前には半角スペースを入れる)
+function formatSkills(detail) {
+  return SKILL_GROUPS.map(({ title, fields }) => {
+    const values = fields
+      .map((field) => detail[field])
+      .filter((value) => value)
+      .map((value) => ` ${value}`);
+    return values.length ? [title, ...values].join('\n') : '';
+  })
+    .filter((text) => text)
+    .join('\n');
+}
+
+// 行の各セルの幅(結合セルは先頭の列に結合した列の幅の合計を持つ。結合の途中の列は持たない)
+function getCellWidths(sheet, row) {
+  const columnWidth = (column) => sheet.column(column).width() ?? 0;
+  const widths = new Map();
+  const mergedColumns = new Set();
+  Object.keys(sheet._mergeCells ?? {}).forEach((address) => {
+    const range = sheet.range(address);
+    const start = range.startCell();
+    const end = range.endCell();
+    if (start.rowNumber() === row && end.rowNumber() === row) {
+      let width = 0;
+      for (let column = start.columnNumber(); column <= end.columnNumber(); column++) {
+        width += columnWidth(column);
+        mergedColumns.add(column);
+      }
+      widths.set(start.columnNumber(), width);
+    }
+  });
+  for (let column = 1; column <= LAST_COLUMN; column++) {
+    if (!mergedColumns.has(column)) {
+      widths.set(column, columnWidth(column));
+    }
+  }
+  return widths;
+}
+
+// 行の高さを内容に合わせる(各セルの文字が折り返された行数の最大から計算する)
+function fitRowHeight(sheet, row, cellWidths) {
+  let maxLines = 1;
+  cellWidths.forEach((width, column) => {
+    const value = sheet.row(row).cell(column).value();
+    if (typeof value === 'string' && value) {
+      maxLines = Math.max(maxLines, countLines(value, width - CELL_PADDING_WIDTH));
+    }
+  });
+  sheet.row(row).height(maxLines * LINE_HEIGHT + ROW_PADDING_HEIGHT);
+}
+
+// 文字列を幅 width に折り返したときの行数(改行ごとに、文字幅の合計を幅で割って数える)
+function countLines(text, width) {
+  return text.split('\n').reduce((lines, line) => {
+    const textWidth = [...line].reduce(
+      (sum, char) => sum + (char.charCodeAt(0) < 0x100 || isHalfWidthKana(char) ? HALF_CHAR_WIDTH : FULL_CHAR_WIDTH),
+      0
+    );
+    return lines + Math.max(1, Math.ceil(textWidth / Math.max(width, HALF_CHAR_WIDTH)));
+  }, 0);
+}
+
+function isHalfWidthKana(char) {
+  const code = char.charCodeAt(0);
+  return code >= 0xff61 && code <= 0xff9f;
+}
+
+// 行の書式(セルのスタイル・結合)を複製する(値・行の高さは複製しない)
+function copyRowFormat(sheet, fromRow, toRow) {
+  const source = sheet.row(fromRow);
+  const target = sheet.row(toRow);
+  for (let column = 1; column <= LAST_COLUMN; column++) {
+    const sourceCell = source.cell(column);
+    const targetCell = target.cell(column);
+    // xlsx-populate の内部の値(スタイルを変更したセルは _style、未変更は _styleId を持つ)
+    targetCell._styleId = sourceCell._style ? sourceCell._style.id() : sourceCell._styleId;
+    targetCell._style = undefined;
+  }
+  // 元の行の中だけの結合を複製する
+  Object.keys(sheet._mergeCells ?? {}).forEach((address) => {
+    const range = sheet.range(address);
+    const start = range.startCell();
+    const end = range.endCell();
+    if (start.rowNumber() === fromRow && end.rowNumber() === fromRow) {
+      sheet.range(toRow, start.columnNumber(), toRow, end.columnNumber()).merged(true);
+    }
+  });
+}
+
+// 見出しの比較用(空白・改行を除く)
+function normalize(value) {
+  return typeof value === 'string' ? value.replace(/\s/g, '') : '';
+}
+
+// 年月(yyyyMM)を yyyy/MM にする
+function formatYearMonth(value) {
+  return value ? `${value.slice(0, 4)}/${value.slice(4, 6)}` : '';
+}
+
+function isBlank(value) {
+  return value === null || value === undefined || value === '';
+}
+
+// 文字列(未入力の場合はセルを空にする)
+function setText(cell, value) {
+  cell.value(isBlank(value) ? undefined : String(value));
+}

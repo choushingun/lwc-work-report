@@ -1,0 +1,123 @@
+.dialog {
+  width: 90%;
+  max-width: 52rem;
+  min-width: auto;
+  /* 保存中のスピナーはダイアログの範囲だけを覆う */
+  position: relative;
+}
+
+.dialog-header {
+  position: relative;
+}
+
+/* 閉じるボタンはヘッダー内の右端に置く(共通ダイアログと同じ) */
+.dialog-close {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+}
+
+.dialog-footer {
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+
+/* 「保存して新規」の完了メッセージ */
+.notice {
+  margin-bottom: 0.75rem;
+  background-color: #ebf7e6;
+  color: #2e844a;
+}
+
+/* システム名は3行が収まる高さで表示する(仕事経験画面の得意業務と同じ計算) */
+.subject {
+  --slds-c-textarea-sizing-min-height: calc(3lh + 1rem + 2px);
+}
+
+/* 開始年月・終了年月は他の入力欄と同じく、項目名の下に入力欄を置き、下に余白を空ける */
+.month-field {
+  margin-bottom: 0.75rem;
+  /* 入力欄の幅は業種・担当など他の項目に合わせて列いっぱいにする */
+  --year-month-picker-max-width: none;
+}
+
+.month-help {
+  font-size: 0.75rem;
+  color: #747474;
+}
+
+/* 作業範囲は上の入力欄と少し離す */
+.work-range-field {
+  margin-top: 0.25rem;
+}
+
+/* 項目名とすべて選択を1行に並べる */
+.work-range-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* すべて選択はラベルの右にチェックボックスを置く(右端は選択肢の枠に揃える) */
+.work-range-all {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  /* 選択肢の枠の内側余白(0.75rem)と同じだけ右を空け、チェックボックスの縦位置を選択肢に揃える */
+  padding-right: 0.75rem;
+}
+
+.work-range-all-label {
+  font-size: 0.8125rem;
+  color: #444444;
+}
+
+/* サイト共通の入力欄の下余白を消し、チェックボックスの右余白も消す */
+.work-range-all-checkbox {
+  display: block;
+  margin: 0;
+  --slds-c-checkbox-mark-spacing-inline-end: 0;
+  /* 見た目の位置を整えるため、少し右上にずらす */
+  position: relative;
+  top: -2px;
+  left: 2px;
+}
+
+/* 選択肢は薄い枠で囲み、5列(タブレットは3列、スマートフォンは2列)で並べる */
+.work-range-box {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e5e5e5;
+  border-radius: 0.25rem;
+  background-color: #fafaf9;
+}
+
+@media (max-width: 47.9375em) {
+  .work-range-box {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 30em) {
+  .work-range-box {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* チェックボックスは行の間を少し空ける(サイト共通の入力欄の下余白は消す) */
+.work-range {
+  display: block;
+  margin: 0;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+/* 入力内容破棄の確認ダイアログは入力ダイアログより前面に出し、背景で入力ダイアログを暗くする
+   (同じ z-index だと確認ダイアログの背景が入力ダイアログの下になり、境目が分からなくなる) */
+c-confirm-dialog {
+  position: relative;
+  z-index: 9100;
+}

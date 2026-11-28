@@ -1,18 +1,18 @@
 <template>
-  <div lwc:if={showPaging} class="slds-grid slds-grid_vertical-align-center slds-m-top_small">
+  <!-- 表示範囲・表示件数・前へ/次へは縦方向の中央でそろえる -->
+  <div lwc:if={showPaging} class="slds-grid slds-grid_vertical-align-center slds-m-top_small paging">
     <div class="slds-col slds-grid slds-grid_vertical-align-center">
       <span>{rangeLabel}</span>
-      <lightning-combobox
-        class="page-size slds-m-left_x-small"
-        label="表示件数"
-        variant="label-hidden"
-        value={pageSizeValue}
-        options={pageSizeOptions}
-        disabled={disabled}
-        onchange={handlePageSizeChange}
-      ></lightning-combobox>
+      <!-- lightning-combobox は内部の余白で文字と中心がずれるため、SLDSの選択リストを使う -->
+      <div class="slds-select_container page-size slds-m-left_x-small">
+        <select class="slds-select" aria-label="表示件数" disabled={disabled} onchange={handlePageSizeChange}>
+          <template for:each={pageSizeOptions} for:item="option">
+            <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
+          </template>
+        </select>
+      </div>
     </div>
-    <div lwc:if={hasPaging} class="slds-no-flex">
+    <div lwc:if={hasPaging} class="slds-no-flex slds-grid slds-grid_vertical-align-center">
       <lightning-button variant="base" label="前へ" disabled={isFirstPage} onclick={handlePrevious}></lightning-button>
       <span class="slds-m-horizontal_small">{pageNumber}/{totalPages}</span>
       <lightning-button variant="base" label="次へ" disabled={isLastPage} onclick={handleNext}></lightning-button>

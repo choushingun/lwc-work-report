@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>false</isExposed>
+    <masterLabel>履歴詳細入力ダイアログ</masterLabel>
+    <description>履歴書画面で、履歴詳細を画面遷移せずに新規作成・編集・複製するダイアログ</description>
+</LightningComponentBundle>

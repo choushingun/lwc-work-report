@@ -1,14 +1,17 @@
 import { LightningElement } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getDetails from '@salesforce/apex/ResumeController.getDetails';
-import copyDetail from '@salesforce/apex/ResumeController.copyDetail';
+import getDetail from '@salesforce/apex/ResumeController.getDetail';
+import saveDetail from '@salesforce/apex/ResumeController.saveDetail';
 import deleteDetail from '@salesforce/apex/ResumeController.deleteDetail';
+import getExportData from '@salesforce/apex/ResumeController.getExportData';
 import { getSessionKey, isSessionInvalidError, redirectToLogin } from 'c/auth';
+import { setLeaveGuard, clearLeaveGuard } from 'c/leaveGuard';
+import { createResumeFile } from './resumeFile';
 
 const SYSTEM_ERROR_MESSAGE = '処理に失敗しました。時間をおいて再度お試しください。';
-// 履歴詳細の作成・編集画面(Experience Builderのページ名)
-const RESUME_DETAIL_PAGE = 'resume_detail__c';
 const DEFAULT_PAGE_SIZE = 10;
+const XLSX_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 // 履歴情報の各入力画面(Experience Builderのページ名)
 const RESUME_MENUS = [
@@ -50,13 +53,40 @@ export default class Resume extends NavigationMixin(LightningElement) {
   // 表示中のダイアログ(共通ダイアログで表示する。null は非表示)
   // { title, messages, confirmLabel, cancelLabel, isError, onConfirm(確定時の処理) }
   dialog = null;
+  // 表示中の履歴詳細の入力ダイアログ(null は非表示)
+  // { title, detail(ResumeController.DetailData), errorMessage, noticeMessage }
+  detailDialog = null;
+  // 画面を離れることを確認済み(遷移が終わるまで確認しない)
+  isNavigating = false;
+
+  // 入力ダイアログの入力中にメニュー・ブラウザやタブを閉じるなどで画面を離れるときの確認
+  leaveGuard = {
+    isDirty: () => !this.isNavigating && this.isDetailDialogChanged(),
+    confirmLeave: (onLeave) => {
+      this.dialog = {
+        title: '入力内容の破棄',
+        messages: ['入力内容を破棄して画面を移動しますか？', '保存されていない内容は失われます。'],
+        confirmLabel: 'はい',
+        cancelLabel: 'いいえ',
+        onConfirm: () => {
+          this.isNavigating = true;
+          onLeave();
+        }
+      };
+    }
+  };
 
   connectedCallback() {
+    setLeaveGuard(this.leaveGuard);
     if (!getSessionKey()) {
       redirectToLogin(this);
       return;
     }
     this.callApex(() => this.fetchDetails());
+  }
+
+  disconnectedCallback() {
+    clearLeaveGuard(this.leaveGuard);
   }
 
   get sessionKey() {
@@ -87,21 +117,66 @@ export default class Resume extends NavigationMixin(LightningElement) {
     this.navigateTo(event.currentTarget.dataset.page);
   }
 
+  // 履歴詳細の入力ダイアログを開く(新規作成)
   handleCreateDetail() {
-    this.navigateTo(RESUME_DETAIL_PAGE);
+    this.openDetailDialog('履歴詳細の新規作成', null, false);
   }
 
   handleEditDetail(event) {
-    this.navigateTo(RESUME_DETAIL_PAGE, { id: event.currentTarget.dataset.id });
+    this.openDetailDialog('履歴詳細の編集', event.currentTarget.dataset.id, false);
   }
 
-  // 複製して、複製した履歴詳細の編集画面へ
+  // 複製元の内容を初期値にして新規作成する(保存するまで登録しない)
   handleCopyDetail(event) {
-    const detailId = event.currentTarget.dataset.id;
+    this.openDetailDialog('履歴詳細の新規作成(複製)', event.currentTarget.dataset.id, true);
+  }
+
+  openDetailDialog(title, detailId, isCopy) {
     this.callApex(async () => {
-      const newId = await copyDetail({ sessionKey: this.sessionKey, detailId });
-      this.navigateTo(RESUME_DETAIL_PAGE, { id: newId });
+      const detail = await getDetail({ sessionKey: this.sessionKey, detailId });
+      this.detailDialog = { title, detail: isCopy ? { ...detail, id: null } : detail };
     });
+  }
+
+  // 保存したら一覧を再表示する。「保存して新規」の場合は、未入力の新規作成に入れ替えてダイアログを開いたままにする
+  // (エラー時は入力内容を残し、ダイアログ内に表示する)
+  async handleDetailDialogSave(event) {
+    const { data, andNew } = event.detail;
+    this.detailDialog = { ...this.detailDialog, errorMessage: '', noticeMessage: '' };
+    this.isLoading = true;
+    try {
+      const message = await saveDetail({ sessionKey: this.sessionKey, data });
+      await this.fetchDetails();
+      if (andNew) {
+        const { roleOptions, workRangeOptions } = this.detailDialog.detail;
+        this.detailDialog = {
+          title: '履歴詳細の新規作成',
+          detail: { id: null, roleOptions, workRangeOptions },
+          noticeMessage: `${message}続けて入力できます。`
+        };
+      } else {
+        this.detailDialog = null;
+      }
+    } catch (error) {
+      if (isSessionInvalidError(error)) {
+        this.isNavigating = true;
+        redirectToLogin(this);
+        return;
+      }
+      this.detailDialog = { ...this.detailDialog, errorMessage: error?.body?.message || SYSTEM_ERROR_MESSAGE };
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  // キャンセルボタン・×ボタン・Escキー(入力内容の破棄の確認はダイアログ側で行う)
+  handleDetailDialogClose() {
+    this.detailDialog = null;
+  }
+
+  // 入力ダイアログに保存していない変更があるか
+  isDetailDialogChanged() {
+    return !!this.detailDialog && !!this.template.querySelector('c-resume-detail-dialog')?.isChanged();
   }
 
   // 削除確認ダイアログを開く
@@ -122,6 +197,18 @@ export default class Resume extends NavigationMixin(LightningElement) {
       await deleteDetail({ sessionKey: this.sessionKey, detailId });
       await this.fetchDetails();
       return '履歴詳細を削除しました。';
+    });
+  }
+
+  // 履歴書出力(登録済みの履歴情報・履歴詳細で履歴書ファイル(Excel)を作成してダウンロードする)
+  handleExportResume() {
+    this.callApex(async () => {
+      const data = await getExportData({ sessionKey: this.sessionKey });
+      const content = await createResumeFile(this, data);
+      const link = document.createElement('a');
+      link.href = `data:${XLSX_CONTENT_TYPE};base64,${content}`;
+      link.download = `履歴書_${data.contactInfo?.shimei ?? ''}.xlsx`;
+      link.click();
     });
   }
 
@@ -160,6 +247,7 @@ export default class Resume extends NavigationMixin(LightningElement) {
       message = await action();
     } catch (error) {
       if (isSessionInvalidError(error)) {
+        this.isNavigating = true;
         redirectToLogin(this);
         return;
       }
