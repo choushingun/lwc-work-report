@@ -12,6 +12,32 @@
       </lightning-button-group>
 
       <div class="slds-p-horizontal_medium">
+        <!-- 日本語能力(4項目を画面幅に合わせて1～4列で並べる。選択肢は語学能力の読む・書く・会話と同じ) -->
+        <div class="slds-section slds-is-open">
+          <h2 class="slds-section__title slds-theme_shade">
+            <span class="slds-truncate section-title-text">日本語能力</span>
+          </h2>
+          <lightning-layout multiple-rows class="section-body">
+            <template for:each={japaneseItems} for:item="item">
+              <lightning-layout-item
+                key={item.field}
+                size="12"
+                small-device-size="6"
+                large-device-size="3"
+                padding="horizontal-small"
+              >
+                <lightning-combobox
+                  label={item.label}
+                  data-field={item.field}
+                  value={item.value}
+                  options={levelOptions}
+                  onchange={handleJapaneseChange}
+                ></lightning-combobox>
+              </lightning-layout-item>
+            </template>
+          </lightning-layout>
+        </div>
+
         <!-- 語学能力(1件の項目が多いため、件ごとにまとめて画面幅に合わせて1～3列で並べる)
              最初は1件表示し、＋ボタンで最大5件まで追加・削除ボタンで削除できる -->
         <div class="slds-section slds-is-open">

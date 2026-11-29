@@ -13,6 +13,13 @@ const LANGUAGE_NUMBER_FIELDS = ['studyYears', 'score'];
 const LANGUAGE_FIELDS = [...LANGUAGE_TEXT_FIELDS, ...LANGUAGE_NUMBER_FIELDS];
 // 資格・トレーニングの入力項目(画面の data-field と Apex の Training の項目名)
 const TRAINING_FIELDS = ['yearMonth', 'content', 'memo'];
+// 日本語能力の入力項目(画面の data-field と Apex の EducationData の項目名)
+const JAPANESE_ITEMS = [
+  { field: 'japaneseDailyConversation', label: '日常会話' },
+  { field: 'japaneseWorkConversation', label: '作業会話' },
+  { field: 'japaneseSpecWriting', label: '仕様書作成' },
+  { field: 'japaneseSpecReading', label: '仕様書読解' }
+];
 // 語学能力・資格・トレーニングの最大件数(Resume__c の項目の番号 1～5)
 const MAX_ROW_COUNT = 5;
 
@@ -95,11 +102,13 @@ function toSaveRows(rows, fields, convert) {
 }
 
 export default class ResumeEducation extends NavigationMixin(LightningElement) {
+  // 日本語能力(項目名 → 入力中の値。未選択は空文字)
+  japanese = {};
   // 語学能力・資格・トレーニング(画面に表示中の行。no は表示順の番号で、保存時に詰めて項目の番号にする)
   // 各項目は入力中の値で、未入力は空文字
   languages = [];
   trainings = [];
-  // 読む・書く・会話の選択肢(先頭は未選択)
+  // 日本語能力・読む・書く・会話の選択肢(先頭は未選択)
   levelOptions = [];
   // 保存済みの入力内容(キャンセル時の変更確認用。getInputs() の JSON)
   savedInputs = '';
@@ -149,6 +158,10 @@ export default class ResumeEducation extends NavigationMixin(LightningElement) {
 
   async fetchEducation() {
     const data = await getEducation({ sessionKey: getSessionKey() });
+    this.japanese = toInputValues(
+      data,
+      JAPANESE_ITEMS.map((item) => item.field)
+    );
     // 入力済みの行のみ表示する(1件もない場合は空の1件を表示する)
     this.languages = numberLanguages(toDisplayRows(data.languages, LANGUAGE_FIELDS));
     this.trainings = numberTrainings(toDisplayRows(data.trainings, TRAINING_FIELDS));
@@ -160,12 +173,26 @@ export default class ResumeEducation extends NavigationMixin(LightningElement) {
   // 入力中の語学資格(Apex の EducationData の形。未入力は null)
   // 語学能力・資格・トレーニングは未入力の行を除いて前から詰める
   getInputs() {
+    const japanese = {};
+    JAPANESE_ITEMS.forEach(({ field }) => {
+      japanese[field] = this.japanese[field] || null;
+    });
     return {
+      ...japanese,
       languages: toSaveRows(this.languages, LANGUAGE_FIELDS, (field, value) =>
         LANGUAGE_NUMBER_FIELDS.includes(field) ? toNumber(value) : toText(value)
       ),
       trainings: toSaveRows(this.trainings, TRAINING_FIELDS, (field, value) => toText(value))
     };
+  }
+
+  // 日本語能力の選択肢(選択中の値付き)
+  get japaneseItems() {
+    return JAPANESE_ITEMS.map((item) => ({ ...item, value: this.japanese[item.field] ?? '' }));
+  }
+
+  handleJapaneseChange(event) {
+    this.japanese = { ...this.japanese, [event.target.dataset.field]: event.detail.value ?? '' };
   }
 
   handleLanguageChange(event) {

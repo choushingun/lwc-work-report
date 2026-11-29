@@ -167,7 +167,6 @@
         <lookupDialogsAdditionalFields>RestTime__c</lookupDialogsAdditionalFields>
         <lookupDialogsAdditionalFields>WorkHours__c</lookupDialogsAdditionalFields>
         <lookupDialogsAdditionalFields>Memo__c</lookupDialogsAdditionalFields>
-        <lookupDialogsAdditionalFields>IsBusinessTrip__c</lookupDialogsAdditionalFields>
         <lookupPhoneDialogsAdditionalFields>StartHour__c</lookupPhoneDialogsAdditionalFields>
         <lookupPhoneDialogsAdditionalFields>StartTime__c</lookupPhoneDialogsAdditionalFields>
         <lookupPhoneDialogsAdditionalFields>EndHour__c</lookupPhoneDialogsAdditionalFields>
@@ -175,7 +174,6 @@
         <lookupPhoneDialogsAdditionalFields>RestTime__c</lookupPhoneDialogsAdditionalFields>
         <lookupPhoneDialogsAdditionalFields>WorkHours__c</lookupPhoneDialogsAdditionalFields>
         <lookupPhoneDialogsAdditionalFields>Memo__c</lookupPhoneDialogsAdditionalFields>
-        <lookupPhoneDialogsAdditionalFields>IsBusinessTrip__c</lookupPhoneDialogsAdditionalFields>
         <searchFilterFields>NAME</searchFilterFields>
         <searchFilterFields>StartHour__c</searchFilterFields>
         <searchFilterFields>StartTime__c</searchFilterFields>
@@ -184,7 +182,6 @@
         <searchFilterFields>RestTime__c</searchFilterFields>
         <searchFilterFields>WorkHours__c</searchFilterFields>
         <searchFilterFields>Memo__c</searchFilterFields>
-        <searchFilterFields>IsBusinessTrip__c</searchFilterFields>
     </searchLayouts>
     <sharingModel>ControlledByParent</sharingModel>
     <visibility>Public</visibility>

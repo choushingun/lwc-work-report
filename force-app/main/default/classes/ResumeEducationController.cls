@@ -1,8 +1,9 @@
 /**
  * 機能名 : 履歴書の語学資格画面(resumeEducation)のコントローラー
  *
- * ログイン社員の履歴情報(Resume__c)の語学能力(5件)と資格・トレーニング(5件)の参照・保存を行う。
- * 語学能力の読む・書く・会話は選択リスト(グローバル値セット SkillOption：◎・〇・△・×)。
+ * ログイン社員の履歴情報(Resume__c)の日本語能力・語学能力(5件)・資格・トレーニング(5件)の参照・保存を行う。
+ * 日本語能力(日常会話・作業会話・仕様書作成・仕様書読解)と語学能力の読む・書く・会話は
+ * 選択リスト(グローバル値セット SkillOption：◎・〇・△・×)。
  * 項目は「Language_Name1__c」のように末尾の番号(1～5)で行を表す。
  * 社員の履歴情報がない場合は、保存時に作成する。
  * データアクセスはオブジェクトごとのDAOクラス(without sharing)で行う。
@@ -17,6 +18,14 @@ public class ResumeEducationController {
   private static final Pattern YEAR_MONTH_PATTERN = Pattern.compile('^[0-9]{4}(0[1-9]|1[0-2])$');
   private static final Integer TRAINING_CONTENT_MAX_LENGTH = 30;
   private static final Integer TRAINING_MEMO_MAX_LENGTH = 25;
+
+  // 日本語能力の項目(API参照名)
+  private static final List<String> JAPANESE_FIELDS = new List<String>{
+    'Japanese_DailyConversation__c',
+    'Japanese_WorkConversation__c',
+    'Japanese_SpecWriting__c',
+    'Japanese_SpecReading__c'
+  };
 
   // 語学能力の項目(番号を除いたAPI参照名)
   private static final List<String> LANGUAGE_FIELDS = new List<String>{
@@ -39,11 +48,20 @@ public class ResumeEducationController {
 
   // 語学資格(画面との受け渡し用)
   public class EducationData {
+    // 日本語能力(日常会話・作業会話・仕様書作成・仕様書読解)
+    @AuraEnabled
+    public String japaneseDailyConversation { get; set; }
+    @AuraEnabled
+    public String japaneseWorkConversation { get; set; }
+    @AuraEnabled
+    public String japaneseSpecWriting { get; set; }
+    @AuraEnabled
+    public String japaneseSpecReading { get; set; }
     @AuraEnabled
     public List<Language> languages { get; set; }
     @AuraEnabled
     public List<Training> trainings { get; set; }
-    // 読む・書く・会話の選択肢(取得時のみ)
+    // 日本語能力・読む・書く・会話の選択肢(取得時のみ)
     @AuraEnabled
     public List<Option> levelOptions { get; set; }
   }
@@ -111,6 +129,10 @@ public class ResumeEducationController {
     Resume__c resume = resumes.isEmpty() ? new Resume__c() : resumes[0];
 
     EducationData data = new EducationData();
+    data.japaneseDailyConversation = resume.Japanese_DailyConversation__c;
+    data.japaneseWorkConversation = resume.Japanese_WorkConversation__c;
+    data.japaneseSpecWriting = resume.Japanese_SpecWriting__c;
+    data.japaneseSpecReading = resume.Japanese_SpecReading__c;
     data.languages = new List<Language>();
     data.trainings = new List<Training>();
     for (Integer no = 1; no <= ROW_COUNT; no++) {
@@ -164,6 +186,18 @@ public class ResumeEducationController {
     }
 
     Resume__c resume = getOrNewResume(contactId);
+    resume.Japanese_DailyConversation__c = optionalLevel(
+      data.japaneseDailyConversation,
+      '日本語能力の日常会話',
+      levelValues
+    );
+    resume.Japanese_WorkConversation__c = optionalLevel(
+      data.japaneseWorkConversation,
+      '日本語能力の作業会話',
+      levelValues
+    );
+    resume.Japanese_SpecWriting__c = optionalLevel(data.japaneseSpecWriting, '日本語能力の仕様書作成', levelValues);
+    resume.Japanese_SpecReading__c = optionalLevel(data.japaneseSpecReading, '日本語能力の仕様書読解', levelValues);
     for (Integer no = 1; no <= ROW_COUNT; no++) {
       Language language = languages.get(no) ?? new Language();
       String label = '語学能力' + no + 'の';
@@ -276,9 +310,9 @@ public class ResumeEducationController {
     return new Resume__c(Contact__c = contactId, Name = contacts[0].Name);
   }
 
-  // 取得する項目(語学能力・資格・トレーニングの全行の全項目)
+  // 取得する項目(日本語能力と、語学能力・資格・トレーニングの全行の全項目)
   private static List<String> getQueryFields() {
-    List<String> fields = new List<String>();
+    List<String> fields = new List<String>(JAPANESE_FIELDS);
     for (Integer no = 1; no <= ROW_COUNT; no++) {
       for (String baseName : LANGUAGE_FIELDS) {
         fields.add(field(baseName, no));
@@ -290,7 +324,7 @@ public class ResumeEducationController {
     return fields;
   }
 
-  // 読む・書く・会話の選択肢(グローバル値セット SkillOption の有効な値。全項目で共通)
+  // 日本語能力・読む・書く・会話の選択肢(グローバル値セット SkillOption の有効な値。全項目で共通)
   private static List<Option> getLevelOptions() {
     List<Option> options = new List<Option>();
     for (Schema.PicklistEntry entry : Resume__c.Language_Read1__c.getDescribe().getPicklistValues()) {

@@ -43,6 +43,7 @@
               <table class="slds-table slds-table_bordered slds-no-row-hover slds-table_cell-buffer detail-table">
                 <thead>
                   <tr class="slds-line-height_reset">
+                    <th scope="col" class="slds-text-align_right col-no">№</th>
                     <th scope="col" class="col-action">アクション</th>
                     <th scope="col">作業期間</th>
                     <th scope="col">担当</th>
@@ -53,6 +54,7 @@
                 <tbody>
                   <template for:each={displayDetails} for:item="detail">
                     <tr key={detail.Id}>
+                      <td class="slds-text-align_right">{detail.no}</td>
                       <td>
                         <div class="slds-button-group" role="group">
                           <button
@@ -90,7 +92,7 @@
                       </td>
                       <td>{detail.WorkPeriod__c}</td>
                       <td>{detail.Role__c}</td>
-                      <td>{detail.IndustryType__c}</td>
+                      <td>{detail.industryTypeLabel}</td>
                       <td class="slds-show_medium subject-cell">{detail.subjectFirstLine}</td>
                     </tr>
                   </template>

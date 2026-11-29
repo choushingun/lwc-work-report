@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>EmploymentType__c</fullName>
-    <label>雇用形態</label>
+    <fullName>Japanese_DailyConversation__c</fullName>
+    <label>日本語能力_日常会話</label>
     <required>false</required>
-    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>
-        <valueSetName>EmploymentType</valueSetName>
+        <valueSetName>SkillOption</valueSetName>
     </valueSet>
 </CustomField>

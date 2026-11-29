@@ -26,6 +26,7 @@
           <table class="slds-table slds-table_bordered slds-no-row-hover slds-table_cell-buffer report-table">
             <thead>
               <tr class="slds-line-height_reset">
+                <th scope="col" class="slds-text-align_right col-no">№</th>
                 <th scope="col">アクション</th>
                 <th scope="col">勤務表名</th>
                 <th scope="col" class="slds-text-align_right slds-show_medium">勤務日数</th>
@@ -39,6 +40,7 @@
             <tbody>
               <template for:each={displayReports} for:item="report">
                 <tr key={report.Id}>
+                  <td class="slds-text-align_right">{report.no}</td>
                   <td>
                     <div class="slds-button-group" role="group">
                       <button

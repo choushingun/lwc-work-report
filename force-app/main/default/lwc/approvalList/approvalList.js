@@ -114,8 +114,14 @@ export default class ApprovalList extends NavigationMixin(LightningElement) {
     return this.reports.slice(start, start + this.pageSize);
   }
 
+  // 番号は一覧全体での通し番号
   get displayReports() {
-    return this.pageReports.map((r) => ({ ...r, isSelected: this.selectedIds.has(r.Id) }));
+    const start = (this.pageNumber - 1) * this.pageSize;
+    return this.pageReports.map((r, index) => ({
+      ...r,
+      no: start + index + 1,
+      isSelected: this.selectedIds.has(r.Id)
+    }));
   }
 
   // 表示中のページの勤務表がすべて選択されているか
@@ -247,10 +253,7 @@ export default class ApprovalList extends NavigationMixin(LightningElement) {
 
   // 年月をURLに設定する(ページ参照が変わると一覧を再取得する。履歴は置き換える)
   changeMonth(yearMonth) {
-    this[NavigationMixin.Navigate](
-      { ...this.pageRef, state: { ...this.pageRef.state, month: yearMonth } },
-      true
-    );
+    this[NavigationMixin.Navigate]({ ...this.pageRef, state: { ...this.pageRef.state, month: yearMonth } }, true);
   }
 
   // ページング(ページ番号・ページサイズ)の変更

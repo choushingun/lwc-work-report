@@ -39,16 +39,16 @@
         <members>Account.ReportTo__c</members>
         <members>Contact.AcademicBackground__c</members>
         <members>Contact.Age__c</members>
+        <members>Contact.AppealPoint__c</members>
         <members>Contact.ComingJapanYearMonth__c</members>
+        <members>Contact.CurrentAddress__c</members>
         <members>Contact.EmployeeNo__c</members>
-        <members>Contact.EmploymentType__c</members>
         <members>Contact.Experiences__c</members>
         <members>Contact.FailedLoginCount__c</members>
         <members>Contact.Furigana__c</members>
         <members>Contact.Gender__c</members>
         <members>Contact.GraduateYearMonth__c</members>
         <members>Contact.GraduatedSchool__c</members>
-        <members>Contact.Hiredate__c</members>
         <members>Contact.LockoutUntil__c</members>
         <members>Contact.Major__c</members>
         <members>Contact.Management__c</members>
@@ -61,7 +61,6 @@
         <members>Contact.ReportToMail__c</members>
         <members>Contact.ReportTo__c</members>
         <members>Contact.RetirementDate__c</members>
-        <members>Contact.ServiceYear__c</members>
         <members>Contact.Shimei__c</members>
         <name>CustomField</name>
     </types>
@@ -87,7 +86,6 @@
     <types>
         <members>approvalList</members>
         <members>auth</members>
-        <members>authGuard</members>
         <members>confirmDialog</members>
         <members>homeRedirect</members>
         <members>leaveGuard</members>

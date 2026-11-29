@@ -99,6 +99,7 @@
 
 .form-control > lightning-input,
 .form-control > lightning-combobox,
+.form-control > lightning-textarea,
 .form-control > c-year-month-picker {
   display: block;
   flex: 1 1 auto;
@@ -108,10 +109,34 @@
 /* サイトのテーマが入力部品の外側に付ける余白を消す(入力欄の下に空白ができ、上下中央からずれるため) */
 .form-control lightning-input,
 .form-control lightning-combobox,
+.form-control lightning-textarea,
 .form-control lightning-button-group,
 .form-control c-year-month-picker {
   margin: 0;
   padding: 0;
+}
+
+/* 項目名の次の行に入力欄を置く行(アピールポイント)：
+   2列の並びの次の行に送り、2列分の横幅いっぱいに置く。項目名・入力欄とも横幅いっぱいにする */
+.form-row_stacked {
+  grid-column: 1 / -1;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.form-row_stacked .form-label {
+  flex: none;
+  max-width: none;
+  padding-right: 0;
+}
+
+.form-row_stacked .form-control {
+  padding-top: 0.25rem;
+}
+
+/* アピールポイントは20行が見える高さで表示する(行の高さ×20行＋上下の余白・枠。仕事経験画面の得意業務と同じ計算) */
+.appeal-point {
+  --slds-c-textarea-sizing-min-height: calc(20lh + 1rem + 2px);
 }
 
 /* 誕生日は日付の幅で表示する */

@@ -105,7 +105,9 @@ public without sharing class ContactDao {
         Age__c,
         Experiences__c,
         NearestLine__c,
-        NearestStation__c
+        NearestStation__c,
+        CurrentAddress__c,
+        AppealPoint__c
       FROM Contact
       WHERE Id = :contactId
       WITH SYSTEM_MODE

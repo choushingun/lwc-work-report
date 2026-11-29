@@ -72,6 +72,10 @@
   padding-bottom: 0.375rem;
 }
 
+.col-no {
+  width: 3rem;
+}
+
 .col-action {
   width: 7.5rem;
 }
@@ -99,11 +103,6 @@
 
 .action-button:hover:not(:disabled) {
   background-color: #f3f3f3;
-}
-
-/* アクションボタンは少し左に寄せる */
-.detail-table .slds-button-group {
-  margin-left: -1rem;
 }
 
 /* ボタン同士の境目の枠が二重にならないようにする */

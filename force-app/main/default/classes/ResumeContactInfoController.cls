@@ -10,6 +10,8 @@
 public class ResumeContactInfoController {
   private static final Integer NAME_MAX_LENGTH = 40;
   private static final Integer TEXT_MAX_LENGTH = 30;
+  private static final Integer ADDRESS_MAX_LENGTH = 50;
+  private static final Integer APPEAL_POINT_MAX_LENGTH = 1000;
   // 年月の形式(yyyyMM)
   private static final Pattern YEAR_MONTH_PATTERN = Pattern.compile('^[0-9]{4}(0[1-9]|1[0-2])$');
 
@@ -42,6 +44,10 @@ public class ResumeContactInfoController {
     public String nearestLine { get; set; }
     @AuraEnabled
     public String nearestStation { get; set; }
+    @AuraEnabled
+    public String currentAddress { get; set; }
+    @AuraEnabled
+    public String appealPoint { get; set; }
     // 性別・最終学歴の選択肢(選択リスト項目の値)
     @AuraEnabled
     public List<Option> genderOptions { get; set; }
@@ -82,6 +88,8 @@ public class ResumeContactInfoController {
     info.experiences = con.GraduateYearMonth__c == null ? null : con.Experiences__c?.intValue();
     info.nearestLine = con.NearestLine__c;
     info.nearestStation = con.NearestStation__c;
+    info.currentAddress = con.CurrentAddress__c;
+    info.appealPoint = con.AppealPoint__c;
     info.genderOptions = getOptions(Contact.Gender__c);
     info.academicBackgroundOptions = getOptions(Contact.AcademicBackground__c);
     return info;
@@ -101,6 +109,8 @@ public class ResumeContactInfoController {
     String major = optionalText(info.major, '専攻', TEXT_MAX_LENGTH);
     String nearestLine = removeSuffix(optionalText(info.nearestLine, '最寄駅の路線', TEXT_MAX_LENGTH), '線');
     String nearestStation = removeSuffix(optionalText(info.nearestStation, '最寄駅', TEXT_MAX_LENGTH), '駅');
+    String currentAddress = optionalText(info.currentAddress, '現住所', ADDRESS_MAX_LENGTH);
+    String appealPoint = optionalText(info.appealPoint, 'アピールポイント', APPEAL_POINT_MAX_LENGTH);
     String gender = optionalOption(info.gender, '性別', Contact.Gender__c);
     String academicBackground = optionalOption(info.academicBackground, '最終学歴', Contact.AcademicBackground__c);
     String graduateYearMonth = optionalYearMonth(info.graduateYearMonth, '卒業年月');
@@ -125,7 +135,9 @@ public class ResumeContactInfoController {
           ComingJapanYearMonth__c = comingJapanYearMonth,
           Birthdate = info.birthdate,
           NearestLine__c = nearestLine,
-          NearestStation__c = nearestStation
+          NearestStation__c = nearestStation,
+          CurrentAddress__c = currentAddress,
+          AppealPoint__c = appealPoint
         )
       );
       // 出力済みの履歴書が最新かを判断できるよう、履歴情報も更新する

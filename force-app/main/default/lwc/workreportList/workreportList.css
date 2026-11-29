@@ -30,9 +30,9 @@
   background-color: #f3f3f3;
 }
 
-/* アクションボタンは少し左に寄せる(履歴書画面と同じ) */
-.report-table .slds-button-group {
-  margin-left: -1rem;
+/* 番号の列(一覧全体での通し番号。履歴書画面の履歴詳細一覧と同じ) */
+.col-no {
+  width: 3rem;
 }
 
 /* ボタン同士の境目の枠が二重にならないようにする */

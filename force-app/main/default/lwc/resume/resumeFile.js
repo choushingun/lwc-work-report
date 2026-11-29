@@ -3,7 +3,7 @@
  *
  * テンプレート(静的リソース Resume。シート「履歴書」)に履歴書の情報(ResumeController.getExportData の結果)を
  * 書き込み、Base64文字列で返す。Excelの操作は静的リソース XlsxPopulate(xlsx-populate)を使う(勤務表ファイルと同じ方式)。
- * 現在は業務履歴(履歴詳細)のみ書き込む。
+ * 現在は基本情報・日本語能力・業務履歴(履歴詳細)を書き込む。
  *
  * 業務履歴はテンプレートの1行(28行目)に1件ずつ書き込み、2件目以降は書式(スタイル・結合・行の高さ)を下の行に複製する。
  * xlsx-populate には行の書式の複製がないため、セルのスタイルIDと結合範囲は内部の値を使って複製する。
@@ -29,6 +29,8 @@ const LAST_COLUMN = 40;
 // 業務履歴(1件1行)・作業範囲の列(見出しの表示名と一致する選択肢に●を付ける)
 const DETAIL_ROW = 28;
 const WORK_RANGE_HEADER_ROW = 27;
+// 備考欄(アピールポイント。F～AL列を結合した1行)
+const APPEAL_POINT_ROW = 10;
 const WORK_RANGE_COLUMNS = ['AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL'];
 // 「スキルなど」に書き込む項目(開発言語・DB、開発ツール)
 // 見出しの下に入力のある項目を1行ずつ並べる(入力がない見出しは出さない)
@@ -53,7 +55,64 @@ const LINE_HEIGHT = 12;
 const ROW_PADDING_HEIGHT = 4;
 
 export function writeResume(sheet, data) {
+  writeContactInfo(sheet, data.contactInfo ?? {});
+  writeJapanese(sheet, data.education ?? {});
   writeDetails(sheet, data.details ?? [], data.workRangeOptions ?? []);
+}
+
+// 日本語能力(語学資格画面で入力。各項目名の左の欄に記号を書き込む)
+// 項目の並び・凡例は入力画面(日常会話・作業会話・仕様書作成・仕様書読解、選択肢 ◎〇△×)に合わせて書き換える
+const JAPANESE_LEGEND = '（ ◎流暢 〇普通 △読書き ×不可 ）';
+const JAPANESE_CELLS = [
+  { valueCell: 'AB7', labelCell: 'AD7', label: '日常会話', field: 'japaneseDailyConversation' },
+  { valueCell: 'AG7', labelCell: 'AI7', label: '作業会話', field: 'japaneseWorkConversation' },
+  { valueCell: 'AB8', labelCell: 'AD8', label: '仕様書作成', field: 'japaneseSpecWriting' },
+  { valueCell: 'AG8', labelCell: 'AI8', label: '仕様書読解', field: 'japaneseSpecReading' }
+];
+
+function writeJapanese(sheet, education) {
+  sheet.cell('AB6').value(JAPANESE_LEGEND);
+  JAPANESE_CELLS.forEach(({ valueCell, labelCell, label, field }) => {
+    sheet.cell(labelCell).value(label);
+    setText(sheet.cell(valueCell), education[field]);
+  });
+  // 資格：語学能力のうち外国語類別が日本語のものの資格名(複数ある場合は「、」でつなぐ)
+  const qualifications = (education.languages ?? [])
+    .filter((language) => language.name?.includes('日本語') && language.qualification)
+    .map((language) => language.qualification);
+  setText(sheet.cell('AI9'), qualifications.join('、'));
+}
+
+// 基本情報(テンプレートの結合セルの左上に書き込む)
+// 国籍は入力画面がないため空欄のまま
+function writeContactInfo(sheet, info) {
+  setText(sheet.cell('F5'), info.furigana);
+  setText(sheet.cell('F6'), info.shimei);
+  setText(sheet.cell('K6'), info.gender);
+  // 生年月日(上段)と年齢(下段)
+  setText(sheet.cell('O6'), formatDate(info.birthdate));
+  setText(sheet.cell('O7'), isBlank(info.age) ? '' : `${info.age}歳`);
+  // 最寄駅(上段は路線名、下段は駅名。「線」「駅」はテンプレートの右の列にある)
+  setText(sheet.cell('S6'), info.nearestLine);
+  setText(sheet.cell('S7'), info.nearestStation);
+  setText(sheet.cell('X6'), info.currentAddress);
+  // アピールポイント(備考欄。広い欄のため左上から書き込む)
+  // 文章が欄に収まらない場合は、収まるよう行の高さを広げる(テンプレートの高さより低くはしない)
+  setText(sheet.cell('F10'), info.appealPoint);
+  sheet.cell('F10').style('verticalAlignment', 'top');
+  if (info.appealPoint) {
+    const width = getCellWidths(sheet, APPEAL_POINT_ROW).get(6) - CELL_PADDING_WIDTH;
+    const height = countLines(info.appealPoint, width) * LINE_HEIGHT + ROW_PADDING_HEIGHT;
+    const row = sheet.row(APPEAL_POINT_ROW);
+    row.height(Math.max(row.height() ?? 0, height));
+  }
+  // 学歴
+  setText(sheet.cell('F9'), formatYearMonth(info.graduateYearMonth));
+  setText(sheet.cell('K9'), info.graduatedSchool);
+  setText(sheet.cell('T9'), info.major);
+  setText(sheet.cell('Y9'), info.academicBackground);
+  // 来日年月
+  setText(sheet.cell('AD9'), formatYearMonth(info.comingJapanYearMonth));
 }
 
 // 業務履歴
@@ -209,6 +268,11 @@ function normalize(value) {
 // 年月(yyyyMM)を yyyy/MM にする
 function formatYearMonth(value) {
   return value ? `${value.slice(0, 4)}/${value.slice(4, 6)}` : '';
+}
+
+// 日付(yyyy-MM-dd)を yyyy/MM/dd にする
+function formatDate(value) {
+  return value ? value.replaceAll('-', '/') : '';
 }
 
 function isBlank(value) {

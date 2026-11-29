@@ -184,6 +184,36 @@
                 <span class="unit">駅</span>
               </div>
             </div>
+            <div class="form-row">
+              <div class="form-label">現住所</div>
+              <div class="form-control">
+                <lightning-input
+                  label="現住所"
+                  variant="label-hidden"
+                  data-field="currentAddress"
+                  value={info.currentAddress}
+                  max-length="50"
+                  placeholder="例：東京都品川区"
+                  onchange={handleInputChange}
+                ></lightning-input>
+              </div>
+            </div>
+            <!-- アピールポイントは複数行で入力する(履歴書の備考欄に出力する)。
+                 入力欄を広くとるため、項目名の次の行に横幅いっぱいで置く -->
+            <div class="form-row form-row_stacked">
+              <div class="form-label">アピールポイント</div>
+              <div class="form-control">
+                <lightning-textarea
+                  class="appeal-point"
+                  label="アピールポイント"
+                  variant="label-hidden"
+                  data-field="appealPoint"
+                  value={info.appealPoint}
+                  max-length="1000"
+                  onchange={handleInputChange}
+                ></lightning-textarea>
+              </div>
+            </div>
           </div>
         </div>
       </div>

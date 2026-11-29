@@ -19,7 +19,9 @@ const INPUT_FIELDS = [
   'comingJapanYearMonth',
   'birthdate',
   'nearestLine',
-  'nearestStation'
+  'nearestStation',
+  'currentAddress',
+  'appealPoint'
 ];
 
 // 今日の日付(yyyy-MM-dd。誕生日の上限)
@@ -124,7 +126,7 @@ export default class ResumeContactInfo extends NavigationMixin(LightningElement)
   }
 
   handleSave() {
-    const inputs = [...this.template.querySelectorAll('lightning-input, lightning-combobox, c-year-month-picker')];
+    const inputs = [...this.template.querySelectorAll('lightning-input, lightning-combobox, lightning-textarea, c-year-month-picker')];
     const isValid = inputs.reduce((valid, input) => input.reportValidity() && valid, true);
     if (!isValid) {
       return;

@@ -52,7 +52,10 @@ export default class WorkreportList extends NavigationMixin(LightningElement) {
 
   get displayReports() {
     const start = (this.pageNumber - 1) * this.pageSize;
-    return this.reports.slice(start, start + this.pageSize);
+    // 番号は一覧全体での通し番号
+    return this.reports
+      .slice(start, start + this.pageSize)
+      .map((report, index) => ({ ...report, no: start + index + 1 }));
   }
 
   loadReports() {

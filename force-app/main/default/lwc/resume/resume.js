@@ -41,6 +41,14 @@ const RESUME_MENUS = [
   }
 ];
 
+// 履歴書ファイル名(職務履歴書-{姓名}_yyyyMM.xlsx。姓名は姓と名の間の空白を除く。年月は出力した年月)
+function resumeFileName(shimei) {
+  const now = new Date();
+  const yearMonth = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const name = (shimei ?? '').replace(/\s/g, '');
+  return `職務履歴書-${name}_${yearMonth}.xlsx`;
+}
+
 export default class Resume extends NavigationMixin(LightningElement) {
   details = [];
   pageNumber = 1;
@@ -103,9 +111,12 @@ export default class Resume extends NavigationMixin(LightningElement) {
 
   get displayDetails() {
     const start = (this.pageNumber - 1) * this.pageSize;
+    // 番号は一覧全体での通し番号(履歴書出力の業務履歴の番号と同じ)。業種は未入力の場合「-」にする(履歴書出力と同じ)。
     // システム名は1行目だけを表示する
-    return this.details.slice(start, start + this.pageSize).map((detail) => ({
+    return this.details.slice(start, start + this.pageSize).map((detail, index) => ({
       ...detail,
+      no: start + index + 1,
+      industryTypeLabel: detail.IndustryType__c || '-',
       subjectFirstLine: detail.Subject__c?.split(/\r?\n/)[0] ?? ''
     }));
   }
@@ -254,7 +265,7 @@ export default class Resume extends NavigationMixin(LightningElement) {
       const content = await createResumeFile(this, data);
       const link = document.createElement('a');
       link.href = `data:${XLSX_CONTENT_TYPE};base64,${content}`;
-      link.download = `履歴書_${data.contactInfo?.shimei ?? ''}.xlsx`;
+      link.download = resumeFileName(data.contactInfo?.shimei);
       link.click();
     });
   }
