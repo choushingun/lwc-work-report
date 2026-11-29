@@ -23,6 +23,7 @@ public without sharing class WorkreportDao {
       SELECT
         Id,
         ReportName__c,
+        YearMonth__c,
         Status__c,
         WorkDays__c,
         StandardWorkDays__c,

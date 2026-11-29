@@ -18,7 +18,7 @@
             <span class="slds-truncate section-title-text">勤務条件</span>
           </h2>
           <lightning-layout multiple-rows class="section-body">
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
               <div class="slds-form-element slds-form-element_horizontal">
                 <span class="slds-form-element__label"
                   >作業年月<abbr class="slds-required" title="必須">*</abbr></span
@@ -38,7 +38,7 @@
                 </div>
               </div>
             </lightning-layout-item>
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
               <div class="slds-form-element slds-form-element_horizontal">
                 <span class="slds-form-element__label"
                   >昼休憩時間<abbr class="slds-required" title="必須">*</abbr></span
@@ -58,7 +58,7 @@
               </div>
             </lightning-layout-item>
 
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
               <div class="slds-form-element slds-form-element_horizontal">
                 <span class="slds-form-element__label"
                   >勤務開始時間<abbr class="slds-required" title="必須">*</abbr></span
@@ -77,7 +77,7 @@
                 </div>
               </div>
             </lightning-layout-item>
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
               <div class="slds-form-element slds-form-element_horizontal">
                 <span class="slds-form-element__label"
                   >勤務終了時間<abbr class="slds-required" title="必須">*</abbr></span
@@ -97,7 +97,7 @@
               </div>
             </lightning-layout-item>
 
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
               <div class="slds-form-element slds-form-element_horizontal">
                 <span class="slds-form-element__label">休憩(分)<abbr class="slds-required" title="必須">*</abbr></span>
                 <div class="slds-form-element__control">
@@ -118,7 +118,7 @@
                 </div>
               </div>
             </lightning-layout-item>
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
               <fieldset class="slds-form-element slds-form-element_horizontal">
                 <legend class="slds-form-element__legend slds-form-element__label">
                   本月標準時間<abbr class="slds-required" title="必須">*</abbr>
@@ -157,18 +157,28 @@
               </fieldset>
             </lightning-layout-item>
 
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
-              <lightning-input
-                class="slds-form-element_horizontal"
-                label="作業場所"
-                variant="label-inline"
-                max-length="50"
-                field-level-help="複数ある場合は「;」で区切って入力してください。先頭の作業場所が勤務実績の初期値になります。"
-                value={report.Workplace__c}
-                disabled={isReadonly}
-                data-field="Workplace__c"
-                onchange={handleChange}
-              ></lightning-input>
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
+              <!-- ヘルプのマークを項目名と上下中央にそろえるため、項目名を自前で表示する -->
+              <div class="slds-form-element slds-form-element_horizontal">
+                <span class="slds-form-element__label help-label">
+                  作業場所
+                  <lightning-helptext
+                    class="help"
+                    content="複数ある場合は「;」で区切って入力してください。先頭の作業場所が勤務実績の初期値になります。"
+                  ></lightning-helptext>
+                </span>
+                <div class="slds-form-element__control">
+                  <lightning-input
+                    label="作業場所"
+                    variant="label-hidden"
+                    max-length="50"
+                    value={report.Workplace__c}
+                    disabled={isReadonly}
+                    data-field="Workplace__c"
+                    onchange={handleChange}
+                  ></lightning-input>
+                </div>
+              </div>
             </lightning-layout-item>
           </lightning-layout>
         </div>
@@ -179,16 +189,16 @@
             <span class="slds-truncate section-title-text">送付先・承認者</span>
           </h2>
           <lightning-layout multiple-rows class="section-body">
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
-              <div class="slds-form-element slds-form-element_horizontal">
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
+              <div class="slds-form-element slds-form-element_horizontal static-row">
                 <span class="slds-form-element__label">勤務表自社送付先</span>
                 <div class="slds-form-element__control">
                   <div class="slds-form-element__static" title={reportToMail}>{reportTo}</div>
                 </div>
               </div>
             </lightning-layout-item>
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
-              <div class="slds-form-element slds-form-element_horizontal">
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
+              <div class="slds-form-element slds-form-element_horizontal static-row">
                 <span class="slds-form-element__label">上長</span>
                 <div class="slds-form-element__control">
                   <div class="slds-form-element__static">{superiorName}</div>
@@ -196,7 +206,7 @@
               </div>
             </lightning-layout-item>
 
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
               <lightning-input
                 class="slds-form-element_horizontal"
                 label="現場承認者(敬称不要)"
@@ -208,7 +218,7 @@
                 onchange={handleChange}
               ></lightning-input>
             </lightning-layout-item>
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
               <lightning-input
                 class="slds-form-element_horizontal"
                 type="email"
@@ -220,7 +230,7 @@
                 onchange={handleChange}
               ></lightning-input>
             </lightning-layout-item>
-            <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
+            <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
               <lightning-input
                 class="slds-form-element_horizontal"
                 label="現場承認者メール(CC)"
@@ -243,6 +253,7 @@
           <lightning-layout multiple-rows class="section-body">
             <template for:each={projects} for:item="project">
               <lightning-layout-item
+                class="form-row"
                 key={project.nameField}
                 size="12"
                 medium-device-size="6"
@@ -260,6 +271,7 @@
                 ></lightning-input>
               </lightning-layout-item>
               <lightning-layout-item
+                class="form-row"
                 key={project.codeField}
                 size="12"
                 medium-device-size="6"

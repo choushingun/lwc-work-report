@@ -60,11 +60,14 @@ export default class WorkreportList extends NavigationMixin(LightningElement) {
   }
 
   async fetchReports() {
-    const records = await getReports({ sessionKey: this.sessionKey });
+    const { reports: records, readonlyIds } = await getReports({ sessionKey: this.sessionKey });
     this.reports = records.map((r) => ({
       ...r,
       workDaysLabel: `${r.WorkDays__c ?? 0}/${r.StandardWorkDays__c ?? 0}`,
       overtimeClass: r.Overtime__c < 0 ? 'text-red' : '',
+      // 編集は勤務表画面の「情報編集」と同じ条件(状況または年月による)で押せなくする
+      editDisabled: readonlyIds.includes(r.Id),
+      // 申請中・承認済は削除できない
       deleteDisabled: READONLY_STATUSES.includes(r.Status__c)
     }));
     this.pageNumber = Math.min(this.pageNumber, this.totalPages);
@@ -83,8 +86,15 @@ export default class WorkreportList extends NavigationMixin(LightningElement) {
     this.navigateTo(CREATE_WORK_PAGE);
   }
 
+  // 勤務表名のリンク：勤務表(参照画面)を開く
   handleViewReport(event) {
+    event.preventDefault();
     this.navigateTo(MONTH_REPORT_PAGE, { id: event.currentTarget.dataset.id });
+  }
+
+  // 編集ボタン：勤務表作成画面を編集モードで開く(勤務表画面の「情報編集」と同じ)
+  handleEditReport(event) {
+    this.navigateTo(CREATE_WORK_PAGE, { id: event.currentTarget.dataset.id, edit: '1', from: 'list' });
   }
 
   handleCopyReport(event) {

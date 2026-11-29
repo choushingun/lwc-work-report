@@ -92,26 +92,39 @@
           </h2>
           <lightning-layout multiple-rows class="section-body">
             <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
-              <lightning-textarea
-                class="enjoying"
-                label="得意業務"
-                data-field="enjoyingBusiness"
-                value={enjoyingBusiness}
-                max-length="255"
-                field-level-help="2行×18文字以内で入力してください。"
-                onchange={handleTextChange}
-              ></lightning-textarea>
+              <!-- ヘルプのマークを項目名と上下中央にそろえるため、項目名を自前で表示する -->
+              <div class="slds-form-element">
+                <span class="slds-form-element__label help-label">
+                  得意業務
+                  <lightning-helptext class="help" content="2行×18文字以内で入力してください。"></lightning-helptext>
+                </span>
+                <lightning-textarea
+                  class="enjoying"
+                  label="得意業務"
+                  variant="label-hidden"
+                  data-field="enjoyingBusiness"
+                  value={enjoyingBusiness}
+                  max-length="255"
+                  onchange={handleTextChange}
+                ></lightning-textarea>
+              </div>
             </lightning-layout-item>
             <lightning-layout-item size="12" medium-device-size="6" padding="horizontal-small">
-              <lightning-textarea
-                class="enjoying"
-                label="得意技術"
-                data-field="enjoyingSkills"
-                value={enjoyingSkills}
-                max-length="255"
-                field-level-help="2行×18文字以内で入力してください。"
-                onchange={handleTextChange}
-              ></lightning-textarea>
+              <div class="slds-form-element">
+                <span class="slds-form-element__label help-label">
+                  得意技術
+                  <lightning-helptext class="help" content="2行×18文字以内で入力してください。"></lightning-helptext>
+                </span>
+                <lightning-textarea
+                  class="enjoying"
+                  label="得意技術"
+                  variant="label-hidden"
+                  data-field="enjoyingSkills"
+                  value={enjoyingSkills}
+                  max-length="255"
+                  onchange={handleTextChange}
+                ></lightning-textarea>
+              </div>
             </lightning-layout-item>
           </lightning-layout>
         </div>

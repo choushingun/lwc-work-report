@@ -9,11 +9,6 @@
   align-items: flex-start;
 }
 
-/* ボタンは行内要素のままだと文字の行の高さの分だけ余白ができるため、ブロックにする */
-.month-nav lightning-button-icon {
-  display: flex;
-}
-
 /* 年月部品(「2026年11月」が収まる幅) */
 .month-picker {
   width: 9rem;

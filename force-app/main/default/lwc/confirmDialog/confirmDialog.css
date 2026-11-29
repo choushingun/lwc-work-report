@@ -26,3 +26,11 @@
 .text-red {
   color: #ea001e;
 }
+
+/* 必須マークはラベルの後ろに置く(他の画面と同じ) */
+.required-mark {
+  margin: 0 0 0 0.125rem;
+  color: #ba0517;
+  text-decoration: none;
+  border: none;
+}

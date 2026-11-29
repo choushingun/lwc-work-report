@@ -43,12 +43,13 @@
                     <div class="slds-button-group" role="group">
                       <button
                         class="slds-button slds-button_icon slds-button_icon-border-filled action-button"
-                        title="参照"
+                        title="編集"
+                        disabled={report.editDisabled}
                         data-id={report.Id}
-                        onclick={handleViewReport}
+                        onclick={handleEditReport}
                       >
                         <lightning-icon icon-name="utility:edit" size="x-small" class="icon-view"></lightning-icon>
-                        <span class="slds-assistive-text">参照</span>
+                        <span class="slds-assistive-text">編集</span>
                       </button>
                       <button
                         class="slds-button slds-button_icon slds-button_icon-border-filled action-button"
@@ -71,7 +72,10 @@
                       </button>
                     </div>
                   </td>
-                  <td>{report.ReportName__c}勤務表</td>
+                  <!-- 勤務表名のリンクで勤務表(参照画面)を開く -->
+                  <td>
+                    <a href="#" data-id={report.Id} onclick={handleViewReport}>{report.ReportName__c}勤務表</a>
+                  </td>
                   <td class="slds-text-align_right slds-show_medium">{report.workDaysLabel}</td>
                   <td class="slds-text-align_right slds-show_medium">{report.StandardWorktime__c}</td>
                   <td class="slds-text-align_right">

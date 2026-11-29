@@ -30,6 +30,11 @@
   background-color: #f3f3f3;
 }
 
+/* アクションボタンは少し左に寄せる(履歴書画面と同じ) */
+.report-table .slds-button-group {
+  margin-left: -1rem;
+}
+
 /* ボタン同士の境目の枠が二重にならないようにする */
 .action-button + .action-button {
   margin-left: -1px;
@@ -48,7 +53,7 @@
   --slds-c-icon-color-foreground-default: var(--lwc-colorTextError, #ea001e);
 }
 
-/* 削除できない場合はアイコンを薄くする */
+/* 編集・削除できない場合はアイコンを薄くする */
 .action-button:disabled lightning-icon {
   --slds-c-icon-color-foreground-default: #c9c9c9;
 }

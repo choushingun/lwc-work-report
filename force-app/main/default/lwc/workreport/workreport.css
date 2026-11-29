@@ -86,9 +86,11 @@
   color: #ea001e;
 }
 
-/* 備考ありのアイコン */
+/* 備考ありのアイコン(文字のベースラインに合わせると下がって見えるため、少し上げる) */
 .memo-icon {
   --slds-c-icon-color-foreground-default: #747474;
+  position: relative;
+  top: -2px;
 }
 
 /* 勤務レポートのファイル名(長い場合は折り返す) */

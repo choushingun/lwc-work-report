@@ -7,8 +7,10 @@
  * 新しい detail を渡すと入力内容を入れ替える(「保存して新規」の後など)。
  * 保存処理は呼び出し元で行い、処理中は is-loading、エラーは error-message、
  * 「保存して新規」の完了は notice-message で渡す。
+ * 編集時は前へ・次へボタンを表示する(前後の履歴詳細があるかは has-previous / has-next で渡す)。
  * イベント : save(保存・保存して新規ボタン。detail: { data(DetailData の形), andNew })
  *            close(キャンセルボタン・×ボタン・Escキー。入力内容に変更がある場合は確認してから)
+ *            move(前へ・次へボタン。detail: { direction(-1:前へ、1:次へ) }。入力内容に変更がある場合は確認してから)
  * メソッド : isChanged()(入力内容に変更があるか。画面を離れるときの確認用)
  */
 import { LightningElement, api } from 'lwc';
@@ -16,6 +18,8 @@ import { LightningElement, api } from 'lwc';
 const ITEM_COUNT = 3;
 
 const DISCARD_MESSAGES = ['入力内容を破棄してダイアログを閉じますか？', '保存されていない内容は失われます。'];
+const DISCARD_PREVIOUS_MESSAGES = ['入力内容を破棄して前の履歴詳細へ移動しますか？', '保存されていない内容は失われます。'];
+const DISCARD_NEXT_MESSAGES = ['入力内容を破棄して次の履歴詳細へ移動しますか？', '保存されていない内容は失われます。'];
 
 // 3件の入力欄(label は「開発言語・DB1」など。未入力は空文字)
 function toItems(label, values) {
@@ -36,6 +40,8 @@ export default class ResumeDetailDialog extends LightningElement {
   @api isLoading = false;
   @api errorMessage = '';
   @api noticeMessage = '';
+  @api hasPrevious = false;
+  @api hasNext = false;
 
   detailId = null;
   // 開始年月・終了年月(yyyyMM)
@@ -55,6 +61,8 @@ export default class ResumeDetailDialog extends LightningElement {
   // 入力内容破棄の確認ダイアログを表示中
   showDiscardConfirm = false;
   discardMessages = DISCARD_MESSAGES;
+  // 破棄の確認後に移動する方向(-1:前へ、1:次へ。null はダイアログを閉じる)
+  pendingMove = null;
   // 開始日にフォーカスする(開いたとき・入れ替えたとき)
   needsFocus = true;
   _detail;
@@ -87,6 +95,19 @@ export default class ResumeDetailDialog extends LightningElement {
   // 「保存して新規」は新規作成時のみ
   get isNew() {
     return !this.detailId;
+  }
+
+  // 前へ・次へは編集時のみ
+  get showMoveButtons() {
+    return !this.isNew;
+  }
+
+  get isPreviousDisabled() {
+    return this.isLoading || !this.hasPrevious;
+  }
+
+  get isNextDisabled() {
+    return this.isLoading || !this.hasNext;
   }
 
   // 終了年月は予定も入力できるよう、5年先の12月まで選べるようにする
@@ -184,19 +205,50 @@ export default class ResumeDetailDialog extends LightningElement {
       return;
     }
     if (this.isChanged()) {
+      this.pendingMove = null;
+      this.discardMessages = DISCARD_MESSAGES;
       this.showDiscardConfirm = true;
       return;
     }
     this.dispatchEvent(new CustomEvent('close'));
   }
 
+  handlePrevious() {
+    this.move(-1);
+  }
+
+  handleNext() {
+    this.move(1);
+  }
+
+  // 前後の履歴詳細へ移動する(入力内容に変更がある場合のみ破棄の確認ダイアログを開く)
+  move(direction) {
+    if (this.isLoading || (direction < 0 ? !this.hasPrevious : !this.hasNext)) {
+      return;
+    }
+    if (this.isChanged()) {
+      this.pendingMove = direction;
+      this.discardMessages = direction < 0 ? DISCARD_PREVIOUS_MESSAGES : DISCARD_NEXT_MESSAGES;
+      this.showDiscardConfirm = true;
+      return;
+    }
+    this.dispatchEvent(new CustomEvent('move', { detail: { direction } }));
+  }
+
   handleDiscardConfirm() {
     this.showDiscardConfirm = false;
-    this.dispatchEvent(new CustomEvent('close'));
+    const direction = this.pendingMove;
+    this.pendingMove = null;
+    if (direction) {
+      this.dispatchEvent(new CustomEvent('move', { detail: { direction } }));
+    } else {
+      this.dispatchEvent(new CustomEvent('close'));
+    }
   }
 
   handleDiscardCancel() {
     this.showDiscardConfirm = false;
+    this.pendingMove = null;
   }
 
   handleKeyDown(event) {

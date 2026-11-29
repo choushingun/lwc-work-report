@@ -95,14 +95,6 @@ export default class ApprovalList extends NavigationMixin(LightningElement) {
     return this.maxYearMonth.replace('-', '');
   }
 
-  get isFirstMonth() {
-    return this.isLoading || this.yearMonth <= this.minYearMonth;
-  }
-
-  get isLastMonth() {
-    return this.isLoading || this.yearMonth >= this.maxYearMonth;
-  }
-
   // 初期表示のエラーは画面上部に表示する(画面表示後のエラーはダイアログで表示する)
   get showPageError() {
     return !this.isAuthenticated && !!this.errorMessage;
@@ -242,14 +234,6 @@ export default class ApprovalList extends NavigationMixin(LightningElement) {
   // ダイアログのキャンセルボタン・×ボタン・Escキー
   handleDialogClose() {
     this.dialog = null;
-  }
-
-  handlePreviousMonth() {
-    this.changeMonth(addMonths(this.yearMonth, -1));
-  }
-
-  handleNextMonth() {
-    this.changeMonth(addMonths(this.yearMonth, 1));
   }
 
   // 年月部品で選んだ年月(yyyyMM)を YYYY-MM にして切り替える(空にした場合は切り替えない)

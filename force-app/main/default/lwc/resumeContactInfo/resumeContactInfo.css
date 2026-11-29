@@ -75,8 +75,12 @@
   cursor: help;
 }
 
+/* ヘルプのマークは項目名と上下中央にそろえる(マークの部品は上に余白(0.25rem)を持つため、その分を上にずらして打ち消す) */
 .form-label lightning-helptext {
-  margin-left: 0.25rem;
+  margin-top: -0.25rem;
+  margin-left: 0.375rem;
+  /* 標準より少し大きくし、少し上げる(部品に大きさの指定がないため拡大で表示する。上げる量は個人設定画面より1px少なくする) */
+  transform: translateY(-1px) scale(1.25);
 }
 
 .form-label,

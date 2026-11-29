@@ -8,10 +8,12 @@
   padding: 0.5rem 1rem;
 }
 
+/* 写真・設定・通知は少し右に寄せる */
 .nav-tools {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  padding-left: 0.5rem;
 }
 
 /* 写真は正方形に切り抜く(縦横比は保ったまま中央に合わせる) */

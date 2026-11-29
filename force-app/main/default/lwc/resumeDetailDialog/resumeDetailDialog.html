@@ -36,7 +36,7 @@
           <!-- 開始年月・終了年月は年月で入力する(年月選択は項目名を表示しないため、項目名をここで表示する) -->
           <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
             <div class="slds-form-element month-field">
-              <span class="slds-form-element__label"> <abbr class="slds-required" title="必須">*</abbr>開始年月 </span>
+              <span class="slds-form-element__label">開始年月<abbr class="slds-required required-mark" title="必須">*</abbr></span>
               <c-year-month-picker
                 class="detail-input start-year-month"
                 label="開始年月"
@@ -49,7 +49,10 @@
           </lightning-layout-item>
           <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
             <div class="slds-form-element month-field">
-              <span class="slds-form-element__label">終了年月</span>
+              <span class="slds-form-element__label">
+                終了年月
+                <lightning-helptext content="作業中の場合は未入力(作業期間は「現在」と表示)"></lightning-helptext>
+              </span>
               <c-year-month-picker
                 class="detail-input"
                 label="終了年月"
@@ -58,9 +61,7 @@
                 min={startYearMonth}
                 max={endYearMonthMax}
                 onchange={handleInputChange}
-              ></c-year-month-picker>
-              <div class="slds-form-element__help month-help">作業中の場合は未入力(作業期間は「現在」と表示)</div>
-            </div>
+              ></c-year-month-picker>            </div>
           </lightning-layout-item>
           <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
             <lightning-input
@@ -163,12 +164,27 @@
           </div>
         </div>
       </div>
+      <!-- 編集時は左側に前へ・次へ(一覧の並び順で前後の履歴詳細を表示する)、右側に保存などを置く -->
       <div class="slds-modal__footer dialog-footer">
-        <button class="slds-button slds-button_neutral" disabled={isLoading} onclick={handleClose}>キャンセル</button>
-        <button lwc:if={isNew} class="slds-button slds-button_neutral" disabled={isLoading} onclick={handleSaveAndNew}>
-          保存して新規
-        </button>
-        <button class="slds-button slds-button_brand" disabled={isLoading} onclick={handleSave}>保存</button>
+        <div class="footer-move">
+          <template lwc:if={showMoveButtons}>
+            <button class="slds-button slds-button_neutral" disabled={isPreviousDisabled} onclick={handlePrevious}>
+              <lightning-icon icon-name="utility:chevronleft" size="xx-small" class="slds-m-right_x-small"></lightning-icon>
+              前へ
+            </button>
+            <button class="slds-button slds-button_neutral" disabled={isNextDisabled} onclick={handleNext}>
+              次へ
+              <lightning-icon icon-name="utility:chevronright" size="xx-small" class="slds-m-left_x-small"></lightning-icon>
+            </button>
+          </template>
+        </div>
+        <div class="footer-actions">
+          <button class="slds-button slds-button_neutral" disabled={isLoading} onclick={handleClose}>キャンセル</button>
+          <button lwc:if={isNew} class="slds-button slds-button_neutral" disabled={isLoading} onclick={handleSaveAndNew}>
+            保存して新規
+          </button>
+          <button class="slds-button slds-button_brand" disabled={isLoading} onclick={handleSave}>保存</button>
+        </div>
       </div>
     </div>
   </section>

@@ -83,7 +83,8 @@ function writeDetails(sheet, details, workRangeOptions) {
     // 期間は「開始年月」「～」「終了年月」の3行にする
     setText(sheet.cell(`D${row}`), `${formatYearMonth(detail.StartYearMonth__c)}\n～\n${end}`);
     setText(sheet.cell(`H${row}`), detail.Role__c);
-    setText(sheet.cell(`I${row}`), detail.IndustryType__c);
+    // 業種は未入力の場合「-」にする
+    setText(sheet.cell(`I${row}`), detail.IndustryType__c || '-');
     setText(sheet.cell(`J${row}`), detail.Subject__c ? `■${detail.Subject__c}` : '');
     setText(sheet.cell(`U${row}`), detail.Environment__c?.replaceAll('/', '\n'));
     setText(sheet.cell(`X${row}`), formatSkills(detail));
@@ -138,12 +139,15 @@ function getCellWidths(sheet, row) {
 }
 
 // 行の高さを内容に合わせる(各セルの文字が折り返された行数の最大から計算する)
+// 縦書きのセル(業種など)は1文字を1行として数える(列幅は1文字分のため、文字数分の高さが必要)
 function fitRowHeight(sheet, row, cellWidths) {
   let maxLines = 1;
   cellWidths.forEach((width, column) => {
-    const value = sheet.row(row).cell(column).value();
+    const cell = sheet.row(row).cell(column);
+    const value = cell.value();
     if (typeof value === 'string' && value) {
-      maxLines = Math.max(maxLines, countLines(value, width - CELL_PADDING_WIDTH));
+      const lines = isVerticalText(cell) ? countVerticalLines(value) : countLines(value, width - CELL_PADDING_WIDTH);
+      maxLines = Math.max(maxLines, lines);
     }
   });
   sheet.row(row).height(maxLines * LINE_HEIGHT + ROW_PADDING_HEIGHT);
@@ -158,6 +162,16 @@ function countLines(text, width) {
     );
     return lines + Math.max(1, Math.ceil(textWidth / Math.max(width, HALF_CHAR_WIDTH)));
   }, 0);
+}
+
+// 縦書き(Excelの文字の方向「縦書き」)
+function isVerticalText(cell) {
+  return cell.style('verticalText') === true;
+}
+
+// 縦書きの文字列の行数(改行ごとの文字数の最大)
+function countVerticalLines(text) {
+  return Math.max(...text.split('\n').map((line) => [...line].length));
 }
 
 function isHalfWidthKana(char) {

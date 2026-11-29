@@ -25,14 +25,18 @@
         <template for:each={messageLines} for:item="line">
           <p key={line.key} class={messageClass}>{line.text}</p>
         </template>
-        <lightning-textarea
-          lwc:if={inputLabel}
-          class="dialog-input slds-m-top_small"
-          label={inputLabel}
-          max-length={inputMaxLength}
-          required
-          message-when-value-missing="入力してください。"
-        ></lightning-textarea>
+        <!-- 必須マークはラベルの後ろに置く(他の画面と同じ) -->
+        <div lwc:if={inputLabel} class="slds-form-element slds-m-top_small">
+          <span class="slds-form-element__label">{inputLabel}<abbr class="slds-required required-mark" title="必須">*</abbr></span>
+          <lightning-textarea
+            class="dialog-input"
+            label={inputLabel}
+            variant="label-hidden"
+            max-length={inputMaxLength}
+            required
+            message-when-value-missing="入力してください。"
+          ></lightning-textarea>
+        </div>
       </div>
       <div class="slds-modal__footer dialog-footer">
         <button lwc:if={cancelLabel} class="slds-button slds-button_neutral" onclick={handleClose}>{cancelLabel}</button>

@@ -44,7 +44,11 @@
 
         <div class="slds-section slds-is-open">
           <h2 class="slds-section__title slds-theme_shade">
-            <span class="slds-truncate section-title-text">備考</span>
+            <!-- 備考は項目名を出さないため、ヘルプは見出しの後ろに置く(見出しと上下中央にそろえる) -->
+            <span class="section-title-text help-label">
+              備考
+              <lightning-helptext class="help" content="1行60文字以内で入力してください。"></lightning-helptext>
+            </span>
           </h2>
           <div class="section-body slds-p-horizontal_small">
             <lightning-textarea
@@ -53,7 +57,6 @@
               variant="label-hidden"
               value={comment}
               max-length="255"
-              field-level-help="1行60文字以内で入力してください。"
               onchange={handleCommentChange}
             ></lightning-textarea>
           </div>

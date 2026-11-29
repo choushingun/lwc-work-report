@@ -10,7 +10,6 @@ const SYSTEM_ERROR_MESSAGE = '処理に失敗しました。時間をおいて�
 // 現在のパスワードの不一致・ロック中(ログインと同じく、続けて5回間違えると15分間ロックされる)
 const CURRENT_PASSWORD_ERROR_MESSAGE =
   '現在のパスワードが正しくありません。続けて5回間違えると、15分間ログイン・パスワード変更ができなくなります。';
-const WORK_LIST_PAGE = 'workreport_list__c';
 // 登録できる写真の形式と最大サイズ(Apex側と同じ)
 const PHOTO_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
 const PHOTO_MAX_BYTES = 1024 * 1024;
@@ -35,7 +34,8 @@ export default class PersonalSetting extends NavigationMixin(LightningElement) {
   // { title, messages, confirmLabel, cancelLabel, isError, onConfirm(確定時の処理) }
   dialog = null;
 
-  // キャンセルボタン以外(メニュー・ブラウザやタブを閉じるなど)で画面を離れるときの確認
+  // 独立した画面のためキャンセルボタンは置かない。
+  // メニュー・ブラウザの戻る・タブを閉じるなどで画面を離れるときに、入力内容に変更があれば確認する
   leaveGuard = {
     isDirty: () => this.isAuthenticated && !this.isNavigating && this.isChanged,
     confirmLeave: (onLeave) => {
@@ -90,9 +90,9 @@ export default class PersonalSetting extends NavigationMixin(LightningElement) {
     this.isAuthenticated = true;
   }
 
-  // 上司の選択肢(先頭に「なし」を加える)
+  // 上司の選択肢(先頭に「--なし--」を加える。他の画面の選択リストと同じ)
   get superiorOptions() {
-    return [{ label: '(なし)', value: '' }, ...(this.setting.superiorOptions ?? [])];
+    return [{ label: '--なし--', value: '' }, ...(this.setting.superiorOptions ?? [])];
   }
 
   handleSuperiorChange(event) {
@@ -172,31 +172,6 @@ export default class PersonalSetting extends NavigationMixin(LightningElement) {
       this.reportToMail !== (s.reportToMail ?? '') ||
       !!this.newPhoto
     );
-  }
-
-  // 入力内容に変更がある場合のみキャンセル確認ダイアログを開く(勤務表作成画面と同じ)
-  handleCancel() {
-    if (!this.isChanged) {
-      this.navigateBack();
-      return;
-    }
-    this.dialog = {
-      title: '入力内容の破棄',
-      messages: ['入力内容を破棄して前の画面に戻りますか？', '保存されていない内容は失われます。'],
-      confirmLabel: 'はい',
-      cancelLabel: 'いいえ',
-      onConfirm: () => this.navigateBack()
-    };
-  }
-
-  // 前の画面へ戻る(前の画面がない場合は勤務表一覧へ)
-  navigateBack() {
-    this.isNavigating = true;
-    if (window.history.length > 1) {
-      window.history.back();
-      return;
-    }
-    this[NavigationMixin.Navigate]({ type: 'comm__namedPage', attributes: { name: WORK_LIST_PAGE } });
   }
 
   // パスワード変更ダイアログを開く

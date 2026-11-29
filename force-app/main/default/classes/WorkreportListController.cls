@@ -7,11 +7,27 @@
 public class WorkreportListController {
   private static final Set<String> READONLY_STATUSES = new Set<String>{ '申請中', '承認済' };
 
+  public class ReportListData {
+    @AuraEnabled
+    public List<Workreport__c> reports;
+    // 編集できない勤務表のId(勤務表画面の「情報編集」と同じ条件。状況または年月による)
+    @AuraEnabled
+    public List<Id> readonlyIds;
+  }
+
   // 勤務表一覧取得
   @AuraEnabled
-  public static List<Workreport__c> getReports(String sessionKey) {
+  public static ReportListData getReports(String sessionKey) {
     Id contactId = WorkreportSession.getContactId(sessionKey);
-    return WorkreportDao.getListByContact(contactId);
+    ReportListData data = new ReportListData();
+    data.reports = WorkreportDao.getListByContact(contactId);
+    data.readonlyIds = new List<Id>();
+    for (Workreport__c report : data.reports) {
+      if (WorkreportController.isReadonly(report)) {
+        data.readonlyIds.add(report.Id);
+      }
+    }
+    return data;
   }
 
   // 打刻処理(成功時は画面に表示するメッセージを返す)

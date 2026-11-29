@@ -103,7 +103,27 @@ export default class Resume extends NavigationMixin(LightningElement) {
 
   get displayDetails() {
     const start = (this.pageNumber - 1) * this.pageSize;
-    return this.details.slice(start, start + this.pageSize);
+    // システム名は1行目だけを表示する
+    return this.details.slice(start, start + this.pageSize).map((detail) => ({
+      ...detail,
+      subjectFirstLine: detail.Subject__c?.split(/\r?\n/)[0] ?? ''
+    }));
+  }
+
+  // 入力ダイアログで編集中の履歴詳細の一覧での位置(新規作成・複製、一覧にない場合は -1)
+  get detailDialogIndex() {
+    const detailId = this.detailDialog?.detail?.id;
+    return detailId ? this.details.findIndex((detail) => detail.Id === detailId) : -1;
+  }
+
+  // 前へ・次へ(一覧の並び順で前後の履歴詳細があるか)
+  get hasPreviousDetail() {
+    return this.detailDialogIndex > 0;
+  }
+
+  get hasNextDetail() {
+    const index = this.detailDialogIndex;
+    return index >= 0 && index < this.details.length - 1;
   }
 
   async fetchDetails() {
@@ -157,6 +177,33 @@ export default class Resume extends NavigationMixin(LightningElement) {
       } else {
         this.detailDialog = null;
       }
+    } catch (error) {
+      if (isSessionInvalidError(error)) {
+        this.isNavigating = true;
+        redirectToLogin(this);
+        return;
+      }
+      this.detailDialog = { ...this.detailDialog, errorMessage: error?.body?.message || SYSTEM_ERROR_MESSAGE };
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  // 前へ・次へ(一覧の並び順で前後の履歴詳細を編集する。入力内容の破棄の確認はダイアログ側で行う)
+  // 一覧のページも移動先の履歴詳細を含むページに合わせる。エラー時はダイアログ内に表示する
+  async handleDetailDialogMove(event) {
+    const index = this.detailDialogIndex;
+    const targetIndex = index + event.detail.direction;
+    if (index < 0 || targetIndex < 0 || targetIndex >= this.details.length) {
+      return;
+    }
+    const detailId = this.details[targetIndex].Id;
+    this.detailDialog = { ...this.detailDialog, errorMessage: '', noticeMessage: '' };
+    this.isLoading = true;
+    try {
+      const detail = await getDetail({ sessionKey: this.sessionKey, detailId });
+      this.detailDialog = { title: '履歴詳細の編集', detail };
+      this.pageNumber = Math.floor(targetIndex / this.pageSize) + 1;
     } catch (error) {
       if (isSessionInvalidError(error)) {
         this.isNavigating = true;

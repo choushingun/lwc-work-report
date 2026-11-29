@@ -91,7 +91,7 @@
                       <td>{detail.WorkPeriod__c}</td>
                       <td>{detail.Role__c}</td>
                       <td>{detail.IndustryType__c}</td>
-                      <td class="slds-show_medium subject-cell">{detail.Subject__c}</td>
+                      <td class="slds-show_medium subject-cell">{detail.subjectFirstLine}</td>
                     </tr>
                   </template>
                 </tbody>
@@ -117,7 +117,10 @@
       is-loading={isLoading}
       error-message={detailDialog.errorMessage}
       notice-message={detailDialog.noticeMessage}
+      has-previous={hasPreviousDetail}
+      has-next={hasNextDetail}
       onsave={handleDetailDialogSave}
+      onmove={handleDetailDialogMove}
       onclose={handleDetailDialogClose}
     ></c-resume-detail-dialog>
     <!-- 共通ダイアログ(削除確認・処理結果を切り替えて表示する) -->

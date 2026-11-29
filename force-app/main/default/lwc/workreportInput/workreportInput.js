@@ -53,6 +53,8 @@ export default class WorkreportInput extends NavigationMixin(LightningElement) {
   sourceId;
   // 編集モード(勤務表画面の「勤務表編集」から遷移した場合)
   isEdit = false;
+  // 勤務表一覧の編集ボタンから開いた(保存・キャンセル後は勤務表一覧へ戻る)
+  isFromList = false;
   // 編集不可(編集モードで、作成完了以降の状況または対象外の年月の場合)
   isReadonly = false;
   initialized = false;
@@ -92,6 +94,7 @@ export default class WorkreportInput extends NavigationMixin(LightningElement) {
   setPageReference(pageRef) {
     this.sourceId = pageRef?.state?.id;
     this.isEdit = pageRef?.state?.edit === '1' && !!this.sourceId;
+    this.isFromList = pageRef?.state?.from === 'list';
     if (this.initialized) {
       return;
     }
@@ -140,9 +143,14 @@ export default class WorkreportInput extends NavigationMixin(LightningElement) {
     return this.isLoading || this.isReadonly;
   }
 
+  // 編集モードで勤務表画面から開いた場合のみ勤務表画面へ戻る(それ以外は勤務表一覧へ戻る)
+  get returnsToReport() {
+    return this.isEdit && !this.isFromList;
+  }
+
   // 戻り先(キャンセル確認ダイアログのメッセージに使う)
   get returnPageLabel() {
-    return this.isEdit ? '勤務表' : '勤務表一覧';
+    return this.returnsToReport ? '勤務表' : '勤務表一覧';
   }
 
   get showPageError() {
@@ -180,11 +188,15 @@ export default class WorkreportInput extends NavigationMixin(LightningElement) {
     if (!isValid) {
       return;
     }
-    // 保存後は新規・複製・編集とも、保存した勤務表の画面へ移動する
+    // 保存後は保存した勤務表の画面へ移動する(勤務表一覧の編集ボタンから開いた場合は勤務表一覧へ戻る)
     this.callApex(async () => {
       const reportId = await saveReport({ sessionKey: getSessionKey(), input: this.toInput() });
       this.isNavigating = true;
-      this.navigateTo(MONTH_REPORT_PAGE, { id: reportId });
+      if (this.isEdit && this.isFromList) {
+        this.navigateTo(WORK_LIST_PAGE);
+      } else {
+        this.navigateTo(MONTH_REPORT_PAGE, { id: reportId });
+      }
     });
   }
 
@@ -222,9 +234,9 @@ export default class WorkreportInput extends NavigationMixin(LightningElement) {
     this.navigateBack();
   }
 
-  // 編集モードは勤務表画面、新規・複製は勤務表一覧へ戻る
+  // 勤務表画面から開いた編集モードは勤務表画面、それ以外(新規・複製・勤務表一覧から開いた編集)は勤務表一覧へ戻る
   navigateBack() {
-    if (this.isEdit) {
+    if (this.returnsToReport) {
       this.navigateTo(MONTH_REPORT_PAGE, { id: this.sourceId });
     } else {
       this.navigateTo(WORK_LIST_PAGE);
