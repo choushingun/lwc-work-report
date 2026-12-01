@@ -3,7 +3,7 @@
  *
  * テンプレート(静的リソース Resume。シート「履歴書」)に履歴書の情報(ResumeController.getExportData の結果)を
  * 書き込み、Base64文字列で返す。Excelの操作は静的リソース XlsxPopulate(xlsx-populate)を使う(勤務表ファイルと同じ方式)。
- * 現在は基本情報・日本語能力・業務履歴(履歴詳細)を書き込む。
+ * 現在は基本情報・日本語能力・技術情報(技術経験)・業務履歴(履歴詳細)を書き込む。
  *
  * 業務履歴はテンプレートの1行(28行目)に1件ずつ書き込み、2件目以降は書式(スタイル・結合・行の高さ)を下の行に複製する。
  * xlsx-populate には行の書式の複製がないため、セルのスタイルIDと結合範囲は内部の値を使って複製する。
@@ -19,7 +19,11 @@ export async function createResumeFile(component, data) {
     throw new Error('履歴書のテンプレートを取得できませんでした。');
   }
   const workbook = await window.XlsxPopulate.fromDataAsync(await response.arrayBuffer());
-  writeResume(workbook.sheet(0), data);
+  const sheet = workbook.sheet(0);
+  writeResume(sheet, data);
+  // 開いたときにシート「履歴書」のセルA1を選択した状態にする
+  workbook.activeSheet(sheet);
+  sheet.activeCell('A1');
   return workbook.outputAsync({ type: 'base64' });
 }
 
@@ -32,14 +36,23 @@ const WORK_RANGE_HEADER_ROW = 27;
 // 備考欄(アピールポイント。F～AL列を結合した1行)
 const APPEAL_POINT_ROW = 10;
 const WORK_RANGE_COLUMNS = ['AD', 'AE', 'AF', 'AG', 'AH', 'AI', 'AJ', 'AK', 'AL'];
-// 「スキルなど」に書き込む項目(開発言語・DB、開発ツール)
+// 「スキルなど」に書き込む項目(言語・ツール1～6)
 // 見出しの下に入力のある項目を1行ずつ並べる(入力がない見出しは出さない)
 const SKILL_GROUPS = [
-  { title: '【言語・DB】', fields: ['DevelopeLanguageDb1__c', 'DevelopeLanguageDb2__c', 'DevelopeLanguageDb3__c'] },
-  { title: '【ツール】', fields: ['DevelopeTool1__c', 'DevelopeTool2__c', 'DevelopeTool3__c'] }
+  {
+    title: '【言語・ツール】',
+    fields: [
+      'LanguageTool1__c',
+      'LanguageTool2__c',
+      'LanguageTool3__c',
+      'LanguageTool4__c',
+      'LanguageTool5__c',
+      'LanguageTool6__c'
+    ]
+  }
 ];
-// 上寄せにする列(プロジェクト名称・スキルなど)
-const TOP_ALIGNED_COLUMNS = ['J', 'X'];
+// 上寄せにする列(プロジェクト名称・OS/DB・スキルなど)
+const TOP_ALIGNED_COLUMNS = ['J', 'U', 'X'];
 // 印刷範囲(最終行は業務履歴の件数に合わせる)
 const PRINT_AREA_COLUMNS = ['A', 'AM'];
 
@@ -57,7 +70,42 @@ const ROW_PADDING_HEIGHT = 4;
 export function writeResume(sheet, data) {
   writeContactInfo(sheet, data.contactInfo ?? {});
   writeJapanese(sheet, data.education ?? {});
+  writeSkills(sheet, data.skill?.sections ?? []);
   writeDetails(sheet, data.details ?? [], data.workRangeOptions ?? []);
+}
+
+// 技術情報(技術経験画面で入力。分類ごとの欄に、名称と経験(◎〇△×)を入力した順に書き込む)
+// 各欄は「名称(結合セル)・経験(1列)」の列が並び、1列は14～25行目の12件。列を上から埋めて、次の列へ進む
+// 欄に入りきらない分は出力しない。凡例は入力画面の選択肢(◎〇△×)に合わせて書き換える
+const SKILL_LEGEND = '（ ◎実務経験あり、精通している 〇実務経験あり、出来る △実務経験なし、知識あり ×経験なし ）';
+const SKILL_FIRST_ROW = 14;
+const SKILL_ROW_COUNT = 12;
+// テンプレートの並び：OS(D～H)・データベース(I～M)・開発言語＆ツール(N～AB。3列)・Salesforce(AC～AL。2列)
+const SKILL_AREAS = {
+  os: [{ nameColumn: 'D', levelColumn: 'H' }],
+  database: [{ nameColumn: 'I', levelColumn: 'M' }],
+  language: [
+    { nameColumn: 'N', levelColumn: 'R' },
+    { nameColumn: 'S', levelColumn: 'W' },
+    { nameColumn: 'X', levelColumn: 'AB' }
+  ],
+  other: [
+    { nameColumn: 'AC', levelColumn: 'AG' },
+    { nameColumn: 'AH', levelColumn: 'AL' }
+  ]
+};
+
+function writeSkills(sheet, sections) {
+  sheet.cell('D12').value(SKILL_LEGEND);
+  sections.forEach((section) => {
+    const columns = SKILL_AREAS[section.key] ?? [];
+    (section.items ?? []).slice(0, columns.length * SKILL_ROW_COUNT).forEach((item, index) => {
+      const { nameColumn, levelColumn } = columns[Math.floor(index / SKILL_ROW_COUNT)];
+      const row = SKILL_FIRST_ROW + (index % SKILL_ROW_COUNT);
+      setText(sheet.cell(`${nameColumn}${row}`), item.name);
+      setText(sheet.cell(`${levelColumn}${row}`), item.level);
+    });
+  });
 }
 
 // 日本語能力(語学資格画面で入力。各項目名の左の欄に記号を書き込む)
@@ -145,7 +193,8 @@ function writeDetails(sheet, details, workRangeOptions) {
     // 業種は未入力の場合「-」にする
     setText(sheet.cell(`I${row}`), detail.IndustryType__c || '-');
     setText(sheet.cell(`J${row}`), detail.Subject__c ? `■${detail.Subject__c}` : '');
-    setText(sheet.cell(`U${row}`), detail.Environment__c?.replaceAll('/', '\n'));
+    // OS/DB欄(見出しは「OS」「DB」の2段)：運用環境(「/」区切りは改行する)の下にDBを書き込む
+    setText(sheet.cell(`U${row}`), formatEnvironment(detail));
     setText(sheet.cell(`X${row}`), formatSkills(detail));
     TOP_ALIGNED_COLUMNS.forEach((column) => sheet.cell(`${column}${row}`).style('verticalAlignment', 'top'));
     const workRanges = new Set((detail.WorkRange__c ?? '').split(';'));
@@ -158,7 +207,14 @@ function writeDetails(sheet, details, workRangeOptions) {
   });
 }
 
-// スキルなど(【言語・DB】【ツール】の見出しの下に1行ずつ。項目の前には半角スペースを入れる)
+// OS/DB欄(運用環境・DBのうち入力のあるものを改行でつなぐ)
+function formatEnvironment(detail) {
+  return [detail.Environment__c?.replaceAll('/', '\n'), detail.Database__c?.replaceAll('/', '\n')]
+    .filter((value) => value)
+    .join('\n');
+}
+
+// スキルなど(【言語・ツール】の見出しの下に1行ずつ。項目の前には半角スペースを入れる)
 function formatSkills(detail) {
   return SKILL_GROUPS.map(({ title, fields }) => {
     const values = fields

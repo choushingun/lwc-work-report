@@ -29,14 +29,15 @@ public class ResumeController {
     public String subject { get; set; }
     @AuraEnabled
     public String role { get; set; }
+    // 運用環境
     @AuraEnabled
     public String environment { get; set; }
-    // 開発言語・DB(3件)
+    // DB
     @AuraEnabled
-    public List<String> languages { get; set; }
-    // 開発ツール(3件)
+    public String db { get; set; }
+    // 言語・ツール1～6
     @AuraEnabled
-    public List<String> tools { get; set; }
+    public List<String> languageTools { get; set; }
     // 作業範囲(複数選択リストの選択値)
     @AuraEnabled
     public List<String> workRanges { get; set; }
@@ -117,12 +118,15 @@ public class ResumeController {
     data.subject = detail.Subject__c;
     data.role = detail.Role__c;
     data.environment = detail.Environment__c;
-    data.languages = new List<String>{
-      detail.DevelopeLanguageDb1__c,
-      detail.DevelopeLanguageDb2__c,
-      detail.DevelopeLanguageDb3__c
+    data.db = detail.Database__c;
+    data.languageTools = new List<String>{
+      detail.LanguageTool1__c,
+      detail.LanguageTool2__c,
+      detail.LanguageTool3__c,
+      detail.LanguageTool4__c,
+      detail.LanguageTool5__c,
+      detail.LanguageTool6__c
     };
-    data.tools = new List<String>{ detail.DevelopeTool1__c, detail.DevelopeTool2__c, detail.DevelopeTool3__c };
     data.workRanges = String.isBlank(detail.WorkRange__c) ? new List<String>() : detail.WorkRange__c.split(';');
     data.roleOptions = getOptions(ResumeDetail__c.Role__c.getDescribe());
     data.workRangeOptions = getOptions(ResumeDetail__c.WorkRange__c.getDescribe());
@@ -157,15 +161,16 @@ public class ResumeController {
     detail.IndustryType__c = optionalText(data.industryType, '業種', SHORT_TEXT_MAX_LENGTH);
     detail.Subject__c = optionalText(data.subject, 'システム名', SUBJECT_MAX_LENGTH);
     detail.Role__c = getRoleValue(data.role);
-    detail.Environment__c = optionalText(data.environment, '開発/運用環境', ENVIRONMENT_MAX_LENGTH);
-    List<String> languages = data.languages ?? new List<String>();
-    detail.DevelopeLanguageDb1__c = optionalText(itemAt(languages, 0), '開発言語・DB1', SHORT_TEXT_MAX_LENGTH);
-    detail.DevelopeLanguageDb2__c = optionalText(itemAt(languages, 1), '開発言語・DB2', SHORT_TEXT_MAX_LENGTH);
-    detail.DevelopeLanguageDb3__c = optionalText(itemAt(languages, 2), '開発言語・DB3', SHORT_TEXT_MAX_LENGTH);
-    List<String> tools = data.tools ?? new List<String>();
-    detail.DevelopeTool1__c = optionalText(itemAt(tools, 0), '開発ツール1', SHORT_TEXT_MAX_LENGTH);
-    detail.DevelopeTool2__c = optionalText(itemAt(tools, 1), '開発ツール2', SHORT_TEXT_MAX_LENGTH);
-    detail.DevelopeTool3__c = optionalText(itemAt(tools, 2), '開発ツール3', SHORT_TEXT_MAX_LENGTH);
+    detail.Environment__c = optionalText(data.environment, '運用環境', ENVIRONMENT_MAX_LENGTH);
+    detail.Database__c = optionalText(data.db, 'DB', ENVIRONMENT_MAX_LENGTH);
+    // 言語・ツール1～6は、未入力の欄を詰めて前から順に保存する
+    List<String> items = getLanguageToolItems(data);
+    detail.LanguageTool1__c = itemAt(items, 0);
+    detail.LanguageTool2__c = itemAt(items, 1);
+    detail.LanguageTool3__c = itemAt(items, 2);
+    detail.LanguageTool4__c = itemAt(items, 3);
+    detail.LanguageTool5__c = itemAt(items, 4);
+    detail.LanguageTool6__c = itemAt(items, 5);
     detail.WorkRange__c = getWorkRangeValue(data.workRanges);
 
     try {
@@ -235,6 +240,19 @@ public class ResumeController {
       throw createException('作業範囲を選択し直してください。');
     }
     return result.isEmpty() ? null : String.join(result, ';');
+  }
+
+  // 言語・ツール1～6のうち入力のある値(入力欄の順。文字数は入力欄の番号で確認する)
+  private static List<String> getLanguageToolItems(DetailData data) {
+    List<String> values = data.languageTools ?? new List<String>();
+    List<String> items = new List<String>();
+    for (Integer i = 0; i < 6; i++) {
+      String value = optionalText(itemAt(values, i), '言語・ツール' + (i + 1), SHORT_TEXT_MAX_LENGTH);
+      if (value != null) {
+        items.add(value);
+      }
+    }
+    return items;
   }
 
   private static String itemAt(List<String> values, Integer index) {

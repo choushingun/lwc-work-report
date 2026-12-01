@@ -15,17 +15,21 @@
  */
 import { LightningElement, api } from 'lwc';
 
-const ITEM_COUNT = 3;
+// 言語・ツールの欄の数
+const ITEM_COUNT = 6;
 
 const DISCARD_MESSAGES = ['入力内容を破棄してダイアログを閉じますか？', '保存されていない内容は失われます。'];
-const DISCARD_PREVIOUS_MESSAGES = ['入力内容を破棄して前の履歴詳細へ移動しますか？', '保存されていない内容は失われます。'];
+const DISCARD_PREVIOUS_MESSAGES = [
+  '入力内容を破棄して前の履歴詳細へ移動しますか？',
+  '保存されていない内容は失われます。'
+];
 const DISCARD_NEXT_MESSAGES = ['入力内容を破棄して次の履歴詳細へ移動しますか？', '保存されていない内容は失われます。'];
 
-// 3件の入力欄(label は「開発言語・DB1」など。未入力は空文字)
-function toItems(label, values) {
+// 言語・ツールの入力欄(label は「言語・ツール1」～「言語・ツール6」。未入力は空文字)
+function toItems(values) {
   return Array.from({ length: ITEM_COUNT }, (_, index) => ({
     key: `${index}`,
-    label: `${label}${index + 1}`,
+    label: `言語・ツール${index + 1}`,
     value: values?.[index] ?? ''
   }));
 }
@@ -51,8 +55,9 @@ export default class ResumeDetailDialog extends LightningElement {
   subject = '';
   role = '';
   environment = '';
-  languages = toItems('開発言語・DB');
-  tools = toItems('開発ツール');
+  db = '';
+  // 言語・ツール1～6(項目は LanguageTool1～6)
+  languageTools = toItems();
   workRanges = [];
   roleOptions = [];
   workRangeOptions = [];
@@ -81,8 +86,8 @@ export default class ResumeDetailDialog extends LightningElement {
     this.subject = value?.subject ?? '';
     this.role = value?.role ?? '';
     this.environment = value?.environment ?? '';
-    this.languages = toItems('開発言語・DB', value?.languages);
-    this.tools = toItems('開発ツール', value?.tools);
+    this.db = value?.db ?? '';
+    this.languageTools = toItems(value?.languageTools);
     this.roleOptions = [{ label: '--なし--', value: '' }, ...(value?.roleOptions ?? [])];
     this.workRangeOptions = value?.workRangeOptions ?? [];
     // 選択中の値は選択肢の順に並べる(チェックの付け外しで並びが変わらないようにする)
@@ -136,6 +141,9 @@ export default class ResumeDetailDialog extends LightningElement {
 
   // 入力中の履歴詳細(Apex の DetailData の形。未入力は null)
   getInputs() {
+    // 言語・ツール1～6は、未入力の欄を詰めて前から順に入れる
+    const items = this.languageTools.map((item) => toValue(item.value)).filter((value) => value);
+    const packed = Array.from({ length: ITEM_COUNT }, (_, index) => items[index] ?? null);
     return {
       id: this.detailId,
       startYearMonth: this.startYearMonth || null,
@@ -144,8 +152,8 @@ export default class ResumeDetailDialog extends LightningElement {
       subject: toValue(this.subject),
       role: this.role || null,
       environment: toValue(this.environment),
-      languages: this.languages.map((item) => toValue(item.value)),
-      tools: this.tools.map((item) => toValue(item.value)),
+      db: toValue(this.db),
+      languageTools: packed,
       workRanges: [...this.workRanges]
     };
   }
@@ -159,7 +167,7 @@ export default class ResumeDetailDialog extends LightningElement {
     this[event.target.dataset.field] = event.detail.value ?? '';
   }
 
-  // 開発言語・DB、開発ツールの入力欄(data-field は languages / tools)
+  // 言語・ツールの入力欄(data-field は languageTools)
   handleItemChange(event) {
     const { field, key } = event.target.dataset;
     const value = event.detail.value ?? '';

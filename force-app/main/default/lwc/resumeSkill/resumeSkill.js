@@ -9,16 +9,18 @@ const SYSTEM_ERROR_MESSAGE = '処理に失敗しました。時間をおいて�
 const RESUME_PAGE = 'resume__c';
 
 export default class ResumeSkill extends NavigationMixin(LightningElement) {
-  // 技術経験の分類と項目(項目の value は入力中の経験レベル。未選択は空文字)
-  sections = [];
-  // 経験レベルの選択肢(先頭は未選択)
+  // 技術経験の分類と明細
+  // 明細は { id(画面内の識別用), name(名称), level(経験レベル) }(すべて保存済み)
+  skillSections = [];
+  // 経験レベルの選択肢
   options = [];
-  comment = '';
-  // 保存済みの経験レベル(項目のAPI参照名 → 経験レベル)・備考(キャンセル時の変更確認用)
-  savedSkills = {};
-  savedComment = '';
+  // 明細の識別用の連番
+  nextItemId = 0;
+  // 技術経験の追加ダイアログ(null は非表示)
+  // { skill(初期値 { category }), errorMessage }
+  skillDialog = null;
   isLoading = false;
-  // 保存成功後の画面遷移中(遷移が終わるまでスピナーを表示し続ける)
+  // 画面遷移中(遷移が終わるまでスピナーを表示し続ける)
   isNavigating = false;
   // ログイン確認済み(確認できるまで画面を表示しない)
   isAuthenticated = false;
@@ -27,9 +29,9 @@ export default class ResumeSkill extends NavigationMixin(LightningElement) {
   // { title, messages, confirmLabel, cancelLabel, isError, onConfirm(確定時の処理) }
   dialog = null;
 
-  // キャンセルボタン以外(メニュー・ブラウザやタブを閉じるなど)で画面を離れるときの確認
+  // 追加ダイアログに入力中に(メニュー・ブラウザやタブを閉じるなどで)画面を離れるときの確認
   leaveGuard = {
-    isDirty: () => this.isAuthenticated && !this.isNavigating && this.isChanged,
+    isDirty: () => this.isAuthenticated && !this.isNavigating && this.isSkillDialogChanged(),
     confirmLeave: (onLeave) => {
       this.dialog = {
         title: '入力内容の破棄',
@@ -61,77 +63,121 @@ export default class ResumeSkill extends NavigationMixin(LightningElement) {
     return !this.isAuthenticated && this.errorMessage;
   }
 
+  // 画面表示用の分類
+  get sections() {
+    return this.skillSections.map((section) => ({ ...section, hasItems: section.items.length > 0 }));
+  }
+
   async fetchSkill() {
-    const data = await getSkill({ sessionKey: getSessionKey() });
-    this.sections = (data.sections ?? []).map((section) => ({
-      label: section.label,
-      items: section.items.map((item) => ({ ...item, value: item.value ?? '' }))
-    }));
-    this.savedSkills = this.getSkills();
-    this.options = [{ label: '--なし--', value: '' }, ...(data.options ?? [])];
-    this.comment = data.comment ?? '';
-    this.savedComment = this.comment;
+    const data = await this.loadSkills();
+    this.options = data.options ?? [];
     this.isAuthenticated = true;
   }
 
-  // 入力中の経験レベル(項目のAPI参照名 → 経験レベル)
-  getSkills() {
-    const skills = {};
-    this.sections.forEach((section) => {
-      section.items.forEach((item) => {
-        skills[item.field] = item.value;
-      });
-    });
-    return skills;
-  }
-
-  handleSkillChange(event) {
-    const field = event.target.dataset.field;
-    const value = event.detail.value ?? '';
-    this.sections = this.sections.map((section) => ({
-      ...section,
-      items: section.items.map((item) => (item.field === field ? { ...item, value } : item))
+  // 技術経験を取得して一覧を表示し直す(初期表示・追加・削除の後)
+  async loadSkills() {
+    const data = await getSkill({ sessionKey: getSessionKey() });
+    this.skillSections = (data.sections ?? []).map((section) => ({
+      key: section.key,
+      label: section.label,
+      suggestions: section.suggestions ?? [],
+      items: (section.items ?? []).map((item) => this.newItem(item.name, item.level))
     }));
+    return data;
   }
 
-  handleCommentChange(event) {
-    this.comment = event.target.value ?? '';
-  }
-
-  // 保存したら履歴書トップ画面へ戻る(エラー時はこの画面に残ってダイアログで表示する)
-  handleSave() {
-    const textarea = this.template.querySelector('lightning-textarea');
-    if (!textarea.reportValidity()) {
-      return;
-    }
-    this.callApex(async () => {
-      await saveSkill({ sessionKey: getSessionKey(), skills: this.getSkills(), comment: this.comment });
-      this.isNavigating = true;
-      this.navigateToResume();
+  // カテゴリの選択肢(追加ダイアログ用。値は分類のキー。名称の候補は登録済みの名称を除く)
+  get categories() {
+    return this.skillSections.map((section) => {
+      const names = new Set(section.items.map((item) => item.name.toLowerCase()));
+      return {
+        label: section.label,
+        value: section.key,
+        names: section.items.map((item) => item.name),
+        suggestions: section.suggestions.filter((name) => !names.has(name.toLowerCase()))
+      };
     });
   }
 
-  // 入力内容に変更があるか
-  get isChanged() {
-    const skills = this.getSkills();
-    return (
-      this.comment !== this.savedComment || Object.keys(skills).some((field) => skills[field] !== this.savedSkills[field])
-    );
+  newItem(name, level) {
+    return { id: this.nextItemId++, name: name ?? '', level: level ?? '' };
   }
 
-  // 入力内容に変更がある場合のみキャンセル確認ダイアログを開く(基本情報画面と同じ)
-  handleCancel() {
-    if (!this.isChanged) {
-      this.navigateToResume();
-      return;
+  findItem(sectionKey, id) {
+    return this.skillSections.find((section) => section.key === sectionKey)?.items.find((item) => item.id === id);
+  }
+
+  // 保存する技術経験(登録済みの明細から removeId の明細を除き、added を渡した場合はそのカテゴリの末尾に追加する)
+  buildSkills(removeId, added) {
+    return this.skillSections.map((section) => {
+      const items = section.items
+        .filter((item) => item.id !== removeId)
+        .map((item) => ({ name: item.name, level: item.level }));
+      if (added?.category === section.key) {
+        items.push({ name: added.name, level: added.level });
+      }
+      return { key: section.key, items };
+    });
+  }
+
+  // 技術経験追加ボタン(追加ダイアログを開く)
+  handleAddSkill() {
+    this.skillDialog = { skill: { category: '' }, errorMessage: '' };
+  }
+
+  // 追加ダイアログの保存(保存して新規の場合は、同じカテゴリで続けて入力できるようにする)
+  async handleSkillDialogSave(event) {
+    const { data, andNew } = event.detail;
+    this.skillDialog = { ...this.skillDialog, errorMessage: '' };
+    this.isLoading = true;
+    try {
+      await saveSkill({ sessionKey: getSessionKey(), sections: this.buildSkills(null, data) });
+      await this.loadSkills();
+      this.skillDialog = andNew ? { skill: { category: data.category }, errorMessage: '' } : null;
+    } catch (error) {
+      if (isSessionInvalidError(error)) {
+        redirectToLogin(this);
+        return;
+      }
+      this.skillDialog = { ...this.skillDialog, errorMessage: error?.body?.message || SYSTEM_ERROR_MESSAGE };
+    } finally {
+      this.isLoading = false;
     }
+  }
+
+  handleSkillDialogClose() {
+    this.skillDialog = null;
+  }
+
+  isSkillDialogChanged() {
+    return !!this.skillDialog && !!this.template.querySelector('c-resume-skill-dialog')?.isChanged();
+  }
+
+  // 明細の削除(確認後、この明細を除いて保存する)
+  handleItemDelete(event) {
+    const sectionKey = event.currentTarget.dataset.section;
+    const id = Number(event.currentTarget.dataset.id);
+    const target = this.findItem(sectionKey, id);
     this.dialog = {
-      title: '入力内容の破棄',
-      messages: ['入力内容を破棄して履歴書画面に戻りますか？', '保存されていない内容は失われます。'],
+      title: '技術経験の削除',
+      messages: [`「${target.name}」を削除しますか？`],
       confirmLabel: 'はい',
       cancelLabel: 'いいえ',
-      onConfirm: () => this.navigateToResume()
+      onConfirm: () =>
+        this.callApex(async () => {
+          await saveSkill({ sessionKey: getSessionKey(), sections: this.buildSkills(id) });
+          await this.loadSkills();
+        })
     };
+  }
+
+  // 履歴書トップ画面へ戻る(一覧は保存済みの内容のみのため確認しない)
+  handleBack() {
+    if (this.isLoading) {
+      return;
+    }
+    this.isNavigating = true;
+    this.navigateToResume();
   }
 
   navigateToResume() {

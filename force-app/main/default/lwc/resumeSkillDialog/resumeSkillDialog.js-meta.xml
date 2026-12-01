@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>false</isExposed>
+    <masterLabel>技術経験追加ダイアログ</masterLabel>
+    <description>履歴書の技術経験画面で、カテゴリ・名称・経験を入力して技術経験を追加するダイアログ</description>
+</LightningComponentBundle>

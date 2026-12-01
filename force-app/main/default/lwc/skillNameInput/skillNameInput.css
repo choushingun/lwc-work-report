@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+.container {
+  position: relative;
+}
+
+/* 候補は入力欄の直下に、入力欄と同じ幅で表示する(多い場合はスクロール) */
+.list {
+  max-height: 15rem;
+  overflow-y: auto;
+  margin-top: 0.125rem;
+  z-index: 9050;
+}

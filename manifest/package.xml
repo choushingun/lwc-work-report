@@ -101,8 +101,11 @@
         <members>resumeEducation</members>
         <members>resumeProject</members>
         <members>resumeSkill</members>
+        <members>resumeSkillDialog</members>
         <members>sendReportDialog</members>
+        <members>skillNameInput</members>
         <members>spinner</members>
+        <members>timePicker</members>
         <members>workreport</members>
         <members>workreportInput</members>
         <members>workreportList</members>

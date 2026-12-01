@@ -1,0 +1,36 @@
+<template>
+  <!-- 入力欄の下に候補を表示する(入力した文字で絞り込む。候補にない値も手入力できる) -->
+  <div class="container" onfocusout={handleFocusOut}>
+    <lightning-input
+      label={label}
+      variant={variant}
+      placeholder={placeholder}
+      max-length={maxLength}
+      required={required}
+      message-when-value-missing={messageWhenValueMissing}
+      value={value}
+      autocomplete="off"
+      onchange={handleChange}
+      onfocus={handleFocus}
+      onclick={handleFocus}
+      onkeydown={handleKeyDown}
+    ></lightning-input>
+    <div lwc:if={showList} class="slds-dropdown slds-dropdown_fluid slds-dropdown_left list" role="listbox">
+      <ul class="slds-listbox slds-listbox_vertical">
+        <template for:each={items} for:item="item">
+          <li key={item.value} role="presentation" class="slds-listbox__item">
+            <div
+              class={item.className}
+              role="option"
+              aria-selected={item.isActive}
+              data-value={item.value}
+              onmousedown={handleOptionMouseDown}
+            >
+              <span class="slds-media__body slds-truncate">{item.value}</span>
+            </div>
+          </li>
+        </template>
+      </ul>
+    </div>
+  </div>
+</template>

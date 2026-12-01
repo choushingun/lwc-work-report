@@ -3,7 +3,8 @@
     <apiVersion>68.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>履歴書 技術経験</masterLabel>
-    <description>ログイン社員の履歴書の技術経験(OS・開発言語・DBなどの経験レベル)と備考を参照・保存するExperience Cloud用画面</description>
+    <description
+  >ログイン社員の履歴書の技術経験(OS・データベース・開発言語＆ツール・Salesforceの名称と経験レベルを追加して入力)を参照・保存するExperience Cloud用画面</description>
     <targets>
         <target>lightningCommunity__Page</target>
         <target>lightningCommunity__Default</target>

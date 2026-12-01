@@ -1,0 +1,48 @@
+.dialog {
+  width: 90%;
+  max-width: 40rem;
+  min-width: auto;
+  /* 保存中のスピナーはダイアログの範囲だけを覆う */
+  position: relative;
+}
+
+.dialog-header {
+  position: relative;
+}
+
+/* 閉じるボタンはヘッダー内の右端に置く(履歴詳細の入力ダイアログと同じ) */
+.dialog-close {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+
+.dialog-footer .slds-button + .slds-button {
+  margin-left: 0;
+}
+
+/* 入力欄の間を空ける */
+.skill-input {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+/* 入力内容破棄の確認ダイアログは入力ダイアログより前面に出す(履歴詳細の入力ダイアログと同じ) */
+c-confirm-dialog {
+  position: relative;
+  z-index: 9100;
+}
+
+/* 名称の候補が入力欄の下にはみ出して表示できるよう、本文の範囲で切らない */
+.slds-modal__content {
+  overflow: visible;
+}

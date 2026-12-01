@@ -1,0 +1,94 @@
+<template>
+  <section
+    role="dialog"
+    tabindex="-1"
+    aria-modal="true"
+    aria-labelledby="skill-dialog-heading"
+    class="slds-modal slds-fade-in-open"
+    onkeydown={handleKeyDown}
+  >
+    <div class="slds-modal__container dialog">
+      <c-spinner lwc:if={isLoading} inline></c-spinner>
+      <div class="slds-modal__header dialog-header">
+        <lightning-button-icon
+          class="dialog-close"
+          icon-name="utility:close"
+          variant="bare"
+          size="large"
+          alternative-text="閉じる"
+          title="閉じる"
+          disabled={isLoading}
+          onclick={handleClose}
+        ></lightning-button-icon>
+        <h1 id="skill-dialog-heading" class="slds-modal__title">技術経験の追加</h1>
+      </div>
+      <div class="slds-modal__content slds-p-around_medium">
+        <div
+          lwc:if={errorMessage}
+          class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small"
+          role="alert"
+        >
+          {errorMessage}
+        </div>
+        <!-- 入力欄は入れ替えのたびに作り直す(前の入力で付いた「未入力」などのエラー表示を残さないため) -->
+        <template for:each={formKeys} for:item="formKey">
+          <div key={formKey}>
+            <lightning-combobox
+              class="skill-input category"
+              label="カテゴリ"
+              placeholder="選択してください"
+              data-field="category"
+              value={category}
+              options={categoryOptions}
+              required
+              message-when-value-missing="カテゴリを選択してください。"
+              onchange={handleInputChange}
+            ></lightning-combobox>
+            <c-skill-name-input
+              class="skill-input name"
+              label="名称"
+              data-field="name"
+              value={name}
+              max-length="50"
+              required
+              message-when-value-missing="名称を入力してください。"
+              placeholder="候補から選択、または入力してください"
+              suggestions={suggestions}
+              onchange={handleInputChange}
+            ></c-skill-name-input>
+            <lightning-combobox
+              class="skill-input"
+              label="経験"
+              placeholder="選択してください"
+              data-field="level"
+              value={level}
+              options={options}
+              required
+              message-when-value-missing="経験を選択してください。"
+              onchange={handleInputChange}
+            ></lightning-combobox>
+          </div>
+        </template>
+      </div>
+      <div class="slds-modal__footer dialog-footer">
+        <button class="slds-button slds-button_neutral" disabled={isLoading} onclick={handleClose}>キャンセル</button>
+        <button class="slds-button slds-button_neutral" disabled={isLoading} onclick={handleSaveAndNew}>
+          保存して新規
+        </button>
+        <button class="slds-button slds-button_brand" disabled={isLoading} onclick={handleSave}>保存</button>
+      </div>
+    </div>
+  </section>
+  <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+
+  <!-- 入力内容破棄の確認(Escキーが入力ダイアログに伝わらないよう、section の外に置く) -->
+  <c-confirm-dialog
+    lwc:if={showDiscardConfirm}
+    title="入力内容の破棄"
+    messages={discardMessages}
+    confirm-label="はい"
+    cancel-label="いいえ"
+    onconfirm={handleDiscardConfirm}
+    onclose={handleDiscardCancel}
+  ></c-confirm-dialog>
+</template>

@@ -29,12 +29,13 @@ public without sharing class ResumeDetailDao {
         Subject__c,
         WorkRange__c,
         Environment__c,
-        DevelopeLanguageDb1__c,
-        DevelopeLanguageDb2__c,
-        DevelopeLanguageDb3__c,
-        DevelopeTool1__c,
-        DevelopeTool2__c,
-        DevelopeTool3__c
+        Database__c,
+        LanguageTool1__c,
+        LanguageTool2__c,
+        LanguageTool3__c,
+        LanguageTool4__c,
+        LanguageTool5__c,
+        LanguageTool6__c
       FROM ResumeDetail__c
       WHERE Id = :detailId AND Resume__r.Contact__c = :contactId
       WITH SYSTEM_MODE
@@ -53,12 +54,13 @@ public without sharing class ResumeDetailDao {
         Subject__c,
         WorkRange__c,
         Environment__c,
-        DevelopeLanguageDb1__c,
-        DevelopeLanguageDb2__c,
-        DevelopeLanguageDb3__c,
-        DevelopeTool1__c,
-        DevelopeTool2__c,
-        DevelopeTool3__c
+        Database__c,
+        LanguageTool1__c,
+        LanguageTool2__c,
+        LanguageTool3__c,
+        LanguageTool4__c,
+        LanguageTool5__c,
+        LanguageTool6__c
       FROM ResumeDetail__c
       WHERE Resume__r.Contact__c = :contactId
       WITH SYSTEM_MODE
