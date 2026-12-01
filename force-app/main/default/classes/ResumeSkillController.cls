@@ -69,6 +69,7 @@ public class ResumeSkillController {
       'PowerShell',
       'ActionScript',
       'AJAX',
+      'jQuery',
       'PowerBuilder',
       'SAP',
       'Siebel',
@@ -138,7 +139,11 @@ public class ResumeSkillController {
       'REST API / SOAP API',
       'Apex Callout',
       'DevOps',
-      'Redux'
+      'Redux',
+      'Experience Cloud',
+      'Live Agent',
+      'Heroku',
+      'Jest'
     }
   };
 
