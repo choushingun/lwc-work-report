@@ -130,8 +130,13 @@ export default class WorkreportInput extends NavigationMixin(LightningElement) {
     if (!this.isEdit) {
       return '新規勤務表';
     }
-    const reportName = this.report.ReportName__c;
-    return reportName ? `勤務表編集（${reportName}）` : '勤務表編集';
+    return '勤務表編集';
+  }
+
+  // 編集時にタイトルの後ろに表示する勤務表の年月(PCのみ表示する)
+  get titleYearMonth() {
+    const reportName = this.isEdit ? this.report.ReportName__c : null;
+    return reportName ? `（${reportName}）` : '';
   }
 
   // 編集モードでは年月は変更不可
@@ -182,8 +187,22 @@ export default class WorkreportInput extends NavigationMixin(LightningElement) {
     this.report = { ...this.report, [field]: event.detail.value };
   }
 
+  // カード右上のボタン(モバイルは先頭のボタンと▼メニューで表示する。name は押したときに呼ぶ処理)
+  get headerActions() {
+    return [
+      { name: 'handleSave', label: '保存', disabled: this.saveDisabled },
+      { name: 'handleCancel', label: 'キャンセル', disabled: this.isLoading }
+    ];
+  }
+
+  handleHeaderAction(event) {
+    this[event.detail.name]();
+  }
+
   handleSave() {
-    const inputs = [...this.template.querySelectorAll('lightning-input, lightning-combobox, c-year-month-picker, c-time-picker')];
+    const inputs = [
+      ...this.template.querySelectorAll('lightning-input, lightning-combobox, c-year-month-picker, c-time-picker')
+    ];
     const isValid = inputs.reduce((valid, input) => input.reportValidity() && valid, true);
     if (!isValid) {
       return;

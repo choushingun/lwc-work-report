@@ -1,0 +1,45 @@
+:host {
+  display: inline-block;
+}
+
+.mobile-group {
+  display: none;
+}
+
+/* ▼ボタンは、メニューを開閉した後やフォーカスが外れた後も枠線を残す(左のボタンと同じ枠線) */
+.menu-button,
+.menu-button:hover,
+.menu-button:focus,
+.menu-button:active {
+  border: 1px solid var(--slds-g-color-border-base-4, #c9c9c9);
+  background-color: #ffffff;
+}
+
+.menu-button:hover:not(:disabled) {
+  background-color: #f3f3f3;
+}
+
+/* ▼のアイコンは青(Salesforce標準画面と同じ) */
+.menu-icon {
+  --slds-c-icon-color-foreground-default: #0176d3;
+}
+
+/* 押せない▼のアイコンはグレー */
+.menu-button:disabled .menu-icon {
+  --slds-c-icon-color-foreground-default: #c9c9c9;
+}
+
+.slds-dropdown {
+  z-index: 9000;
+}
+
+/* モバイル(幅 48em 未満。ヘッダーのメニューと同じ)：▼メニュー付きのボタン群に切り替える */
+@media (max-width: 47.9375em) {
+  .desktop-group {
+    display: none;
+  }
+
+  .mobile-group {
+    display: inline-flex;
+  }
+}

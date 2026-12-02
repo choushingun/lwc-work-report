@@ -114,12 +114,11 @@ export default class ApprovalList extends NavigationMixin(LightningElement) {
     return this.reports.slice(start, start + this.pageSize);
   }
 
-  // 番号は一覧全体での通し番号
+  // 勤務表名は末尾の「勤務表」を除いて表示する(例：山田太郎2026年11月)
   get displayReports() {
-    const start = (this.pageNumber - 1) * this.pageSize;
-    return this.pageReports.map((r, index) => ({
+    return this.pageReports.map((r) => ({
       ...r,
-      no: start + index + 1,
+      displayName: (r.Name ?? '').replace(/勤務表$/, ''),
       isSelected: this.selectedIds.has(r.Id)
     }));
   }
@@ -150,6 +149,19 @@ export default class ApprovalList extends NavigationMixin(LightningElement) {
     this.selectedIds = new Set();
     this.pageNumber = Math.min(this.pageNumber, Math.max(1, Math.ceil(this.reports.length / this.pageSize)));
     this.isAuthenticated = true;
+  }
+
+  // カード右上のボタン(モバイルは先頭のボタンと▼メニューで表示する。name は押したときに呼ぶ処理)
+  get headerActions() {
+    return [
+      { name: 'handleApprove', label: '承認', title: '選択した勤務表をまとめて承認する' },
+      { name: 'handleReject', label: '却下', title: '選択した勤務表をまとめて却下する' },
+      { name: 'handleSendReports', label: '自社送付', title: '選択した勤務表をまとめて自社へ送付する' }
+    ];
+  }
+
+  handleHeaderAction(event) {
+    this[event.detail.name]();
   }
 
   handleApprove() {

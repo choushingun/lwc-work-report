@@ -6,10 +6,7 @@
     <lightning-card lwc:if={isAuthenticated} icon-name="standard:contact_list">
       <span slot="title" class="slds-text-heading_medium slds-text-color_default page-title">履歴書</span>
       <!-- ボタンはSalesforce標準画面と同じく右上にまとめて表示する(技術経験画面と同じ) -->
-      <lightning-button-group slot="actions">
-        <lightning-button label="履歴詳細作成" disabled={isLoading} onclick={handleCreateDetail}></lightning-button>
-        <lightning-button label="履歴書出力" disabled={isLoading} onclick={handleExportResume}></lightning-button>
-      </lightning-button-group>
+      <c-action-group slot="actions" actions={headerActions} onaction={handleHeaderAction}></c-action-group>
 
       <div class="slds-p-horizontal_medium card-body">
         <!-- 履歴情報(各入力画面へのリンク) -->
@@ -35,9 +32,20 @@
 
         <!-- 履歴詳細 -->
         <div class="slds-section slds-is-open">
-          <h2 class="slds-section__title slds-theme_shade">
-            <span class="slds-truncate section-title-text">履歴詳細</span>
-          </h2>
+          <!-- モバイルでは履歴詳細の新規作成ボタンをセクション見出しの右端に重ねて置く(PCは画面右上のボタン群に表示する)
+               見出しの中に置くと見出しの文字の大きさ・太さを引き継ぐため、見出しの外に置く -->
+          <div class="section-title-wrapper">
+            <h2 class="slds-section__title slds-theme_shade">
+              <span class="slds-truncate section-title-text">履歴詳細</span>
+            </h2>
+            <button
+              class="slds-button slds-button_neutral slds-hide_medium section-action"
+              disabled={isLoading}
+              onclick={handleCreateDetail}
+            >
+              新規作成
+            </button>
+          </div>
           <div class="section-body">
             <div class="slds-scrollable_x">
               <table class="slds-table slds-table_bordered slds-no-row-hover slds-table_cell-buffer detail-table">
@@ -46,8 +54,9 @@
                     <th scope="col" class="slds-text-align_right col-no">№</th>
                     <th scope="col" class="col-action">アクション</th>
                     <th scope="col">作業期間</th>
-                    <th scope="col">担当</th>
-                    <th scope="col">業種</th>
+                    <!-- モバイルでは担当・業種を表示しない -->
+                    <th scope="col" class="slds-show_medium">担当</th>
+                    <th scope="col" class="slds-show_medium">業種</th>
                     <th scope="col" class="slds-show_medium">システム名</th>
                   </tr>
                 </thead>
@@ -91,8 +100,8 @@
                         </div>
                       </td>
                       <td>{detail.WorkPeriod__c}</td>
-                      <td>{detail.Role__c}</td>
-                      <td>{detail.industryTypeLabel}</td>
+                      <td class="slds-show_medium">{detail.Role__c}</td>
+                      <td class="slds-show_medium">{detail.industryTypeLabel}</td>
                       <td class="slds-show_medium subject-cell">{detail.subjectFirstLine}</td>
                     </tr>
                   </template>

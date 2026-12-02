@@ -7,3 +7,10 @@
 .paging {
   line-height: 2rem;
 }
+
+/* モバイル(幅 48em 未満)：ページサイズは10件に固定するため、選択リストを表示しない */
+@media (max-width: 47.9375em) {
+  .page-size {
+    display: none;
+  }
+}

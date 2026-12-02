@@ -164,3 +164,10 @@
   flex: 0 0 auto;
   margin-right: 0.5rem;
 }
+
+/* モバイル(幅 48em 未満)：項目のヘルプ(ⓘ)はタップしにくく意味がないため表示しない */
+@media (max-width: 47.9375em) {
+  lightning-helptext {
+    display: none;
+  }
+}

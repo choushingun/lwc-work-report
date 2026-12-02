@@ -11,22 +11,8 @@
         <type>InternalLink</type>
     </navigationMenuItem>
     <navigationMenuItem>
-        <label>イベント</label>
-        <position>2</position>
-        <publiclyAvailable>true</publiclyAvailable>
-        <target>/CheckPasswordResetEmail</target>
-        <type>InternalLink</type>
-    </navigationMenuItem>
-    <navigationMenuItem>
-        <label>ナレッジ</label>
-        <position>3</position>
-        <publiclyAvailable>true</publiclyAvailable>
-        <target>/CheckPasswordResetEmail</target>
-        <type>InternalLink</type>
-    </navigationMenuItem>
-    <navigationMenuItem>
         <label>ログアウト</label>
-        <position>4</position>
+        <position>2</position>
         <publiclyAvailable>true</publiclyAvailable>
         <target>/workreport-logout</target>
         <type>InternalLink</type>

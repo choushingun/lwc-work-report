@@ -68,7 +68,10 @@ export default class Login extends NavigationMixin(LightningElement) {
     this.errorMessage = '';
     this.dialog = {
       title: 'パスワードの再設定',
-      messages: ['パスワードをリセットしますか？', '入力したメールアドレスに、パスワード再設定用のメールを送信します。'],
+      messages: [
+        'パスワードをリセットしますか？',
+        '入力したメールアドレスに、パスワード再設定用のメールを送信します。'
+      ],
       confirmLabel: 'はい',
       cancelLabel: 'いいえ',
       onConfirm: () => this.requestReset()

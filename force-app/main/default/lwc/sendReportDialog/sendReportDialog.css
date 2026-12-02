@@ -36,3 +36,19 @@
 .text-red {
   color: #ea001e;
 }
+
+/* モバイル(幅 48em 未満)：ダイアログが右に寄らないよう、左右を同じ余白(1rem)にして中央に置く(SLDSの左右の余白は使わない。履歴詳細の編集と同じ) */
+@media (max-width: 47.9375em) {
+  .slds-modal__container {
+    box-sizing: border-box;
+    width: calc(100% - 2rem);
+    max-width: none;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+    padding-right: 0;
+    /* 画面上部のヘッダーに隠れないよう、上に余白を空ける(履歴詳細の編集と同じ) */
+    padding-top: 5rem;
+    padding-bottom: 1rem;
+  }
+}

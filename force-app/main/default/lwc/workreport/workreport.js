@@ -130,7 +130,6 @@ export default class Workreport extends NavigationMixin(LightningElement) {
     return this.report.Superior__r?.Name;
   }
 
-
   get statusDateTime() {
     return APPROVED_STATUSES.includes(this.report.Status__c)
       ? this.report.ApproveDateTime__c
@@ -194,6 +193,43 @@ export default class Workreport extends NavigationMixin(LightningElement) {
   // 月末締めは編集できる勤務表で、その月になってから押せる
   get completeDisabled() {
     return this.editDisabled || !this.isClosableMonth;
+  }
+
+  // カード右上のボタン(モバイルは先頭のボタンと▼メニューで表示する。name は押したときに呼ぶ処理)
+  get headerActions() {
+    return [
+      {
+        name: 'handleEditReport',
+        label: '情報編集',
+        title: '勤務条件・承認者・プロジェクトを編集します。',
+        disabled: this.editDisabled
+      },
+      {
+        name: 'handleWorktimeInput',
+        label: '実績入力',
+        title: '勤務実績(会社提出分)を入力します。',
+        disabled: this.worktimeInputDisabled
+      },
+      { name: 'handleClockInOut', label: '打刻する', title: this.clockTitle, disabled: this.clockDisabled },
+      // 作成完了(月末締め済)の場合は締め取消、それ以外は月末締めを表示する
+      this.isCompleted
+        ? {
+            name: 'handleCancelComplete',
+            label: '締め取消',
+            title: '月末締めを取り消してドラフトに戻します。',
+            disabled: this.cancelCompleteDisabled
+          }
+        : {
+            name: 'handleComplete',
+            label: '月末締め',
+            title: '月末締めをすると編集ができなくなります。(その月になってから押せます)',
+            disabled: this.completeDisabled
+          }
+    ];
+  }
+
+  handleHeaderAction(event) {
+    this[event.detail.name]();
   }
 
   // 勤務表作成画面を編集モードで開く
@@ -278,7 +314,10 @@ export default class Workreport extends NavigationMixin(LightningElement) {
       const data = await getCompleteData({ sessionKey: getSessionKey(), reportId: this.reportId });
       this.dialog = {
         title: '月末締め',
-        messages: ['勤務表を締めて作成完了にしますか？', '月末締めをすると、勤務表・勤務実績の編集ができなくなります。'],
+        messages: [
+          '勤務表を締めて作成完了にしますか？',
+          '月末締めをすると、勤務表・勤務実績の編集ができなくなります。'
+        ],
         confirmLabel: 'はい',
         cancelLabel: 'いいえ',
         onConfirm: () => this.completeReport(data)

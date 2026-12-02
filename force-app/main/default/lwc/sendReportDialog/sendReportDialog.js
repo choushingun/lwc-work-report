@@ -16,7 +16,8 @@ export default class SendReportDialog extends LightningElement {
   focused = false;
 
   get reportNames() {
-    return this.info?.reportNames ?? [];
+    // 末尾の「勤務表」は除いて表示する(例：山田太郎2026年11月。勤務承認一覧と同じ)
+    return (this.info?.reportNames ?? []).map((name) => (name ?? '').replace(/勤務表$/, ''));
   }
 
   get projectNames() {

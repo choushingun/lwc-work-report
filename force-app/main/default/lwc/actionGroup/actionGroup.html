@@ -1,0 +1,70 @@
+<template>
+  <!-- PC：全ボタンを横に並べる -->
+  <lightning-button-group class="desktop-group">
+    <template for:each={items} for:item="item">
+      <lightning-button
+        key={item.key}
+        label={item.label}
+        title={item.title}
+        disabled={item.disabled}
+        data-name={item.name}
+        onclick={handleClick}
+      ></lightning-button>
+    </template>
+  </lightning-button-group>
+
+  <!-- モバイル：先頭のボタンと、残りをまとめた▼メニューをつなげて表示する
+       (lightning-button-group に lightning-button-menu を入れると、メニューを開いたときに▼の枠線が消えるため、SLDS の HTML で組み立てる) -->
+  <div class="slds-button-group mobile-group" role="group">
+    <template for:each={mobileButtons} for:item="item">
+      <button
+        key={item.key}
+        type="button"
+        class="slds-button slds-button_neutral"
+        title={item.title}
+        disabled={item.disabled}
+        data-name={item.name}
+        onclick={handleClick}
+      >
+        {item.label}
+      </button>
+    </template>
+    <div lwc:if={hasOverflow} class={triggerClass} onfocusout={handleMenuFocusOut} onkeydown={handleMenuKeyDown}>
+      <button
+        type="button"
+        class="slds-button slds-button_icon slds-button_icon-border-filled menu-button"
+        title="その他のアクション"
+        aria-haspopup="true"
+        aria-expanded={menuExpanded}
+        disabled={overflowDisabled}
+        onclick={handleMenuToggle}
+      >
+        <lightning-icon
+          icon-name="utility:down"
+          size="xx-small"
+          class="menu-icon"
+          alternative-text="その他のアクション"
+        ></lightning-icon>
+      </button>
+      <div class="slds-dropdown slds-dropdown_right slds-dropdown_actions">
+        <ul class="slds-dropdown__list" role="menu">
+          <template for:each={overflowItems} for:item="item">
+            <li key={item.key} class="slds-dropdown__item" role="presentation">
+              <a
+                href="#"
+                role="menuitem"
+                tabindex="0"
+                title={item.title}
+                aria-disabled={item.ariaDisabled}
+                data-name={item.name}
+                onclick={handleMenuSelect}
+              >
+                <span class="slds-truncate">{item.label}</span>
+              </a>
+            </li>
+          </template>
+        </ul>
+      </div>
+    </div>
+  </div>
+</template>

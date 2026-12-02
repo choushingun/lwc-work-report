@@ -6,10 +6,7 @@
     <lightning-card lwc:if={isAuthenticated} icon-name="standard:user">
       <span slot="title" class="slds-text-heading_medium slds-text-color_default page-title">個人情報設定</span>
       <!-- ボタンはSalesforce標準画面と同じく右上にまとめて表示する(勤務表一覧・勤務表参照画面と同じ) -->
-      <lightning-button-group slot="actions">
-        <lightning-button label="保存" disabled={isLoading} onclick={handleSave}></lightning-button>
-        <lightning-button label="パスワード変更" disabled={isLoading} onclick={handlePasswordChange}></lightning-button>
-      </lightning-button-group>
+      <c-action-group slot="actions" actions={headerActions} onaction={handleHeaderAction}></c-action-group>
 
       <div class="slds-p-horizontal_medium">
         <div class="slds-section slds-is-open">

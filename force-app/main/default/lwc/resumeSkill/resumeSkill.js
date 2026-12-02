@@ -120,6 +120,18 @@ export default class ResumeSkill extends NavigationMixin(LightningElement) {
     });
   }
 
+  // カード右上のボタン(モバイルは先頭のボタンと▼メニューで表示する。name は押したときに呼ぶ処理)
+  get headerActions() {
+    return [
+      { name: 'handleAddSkill', label: '技術経験追加', disabled: this.isLoading },
+      { name: 'handleBack', label: '履歴書画面へ', disabled: this.isLoading }
+    ];
+  }
+
+  handleHeaderAction(event) {
+    this[event.detail.name]();
+  }
+
   // 技術経験追加ボタン(追加ダイアログを開く)
   handleAddSkill() {
     this.skillDialog = { skill: { category: '' }, errorMessage: '' };

@@ -112,3 +112,17 @@
   margin-left: 0.375rem;
   transform: translateY(-0.125rem) scale(1.25);
 }
+
+/* モバイル(幅 48em 未満)：項目のヘルプ(ⓘ)はタップしにくく意味がないため表示しない */
+@media (max-width: 47.9375em) {
+  lightning-helptext {
+    display: none;
+  }
+}
+
+/* モバイル(幅 48em 未満)：タイトルが入りきらないため、後ろの（年月）を表示しない */
+@media (max-width: 47.9375em) {
+  .title-year-month {
+    display: none;
+  }
+}

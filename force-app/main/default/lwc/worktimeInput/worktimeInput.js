@@ -40,8 +40,7 @@ export default class WorktimeInput extends NavigationMixin(LightningElement) {
 
   // キャンセルボタン以外(メニュー・ブラウザやタブを閉じるなど)で画面を離れるときの確認
   leaveGuard = {
-    isDirty: () =>
-      this.isAuthenticated && !this.isNavigating && JSON.stringify(this.toInput()) !== this.initialInput,
+    isDirty: () => this.isAuthenticated && !this.isNavigating && JSON.stringify(this.toInput()) !== this.initialInput,
     confirmLeave: (onLeave) => this.openCancelConfirm('入力内容を破棄して画面を移動しますか？', onLeave)
   };
 
@@ -88,10 +87,10 @@ export default class WorktimeInput extends NavigationMixin(LightningElement) {
     return !this.isAuthenticated && this.errorMessage;
   }
 
-  // タイトルに勤務表の年月を表示する
-  get pageTitle() {
+  // タイトルの後ろに表示する勤務表の年月(PCのみ表示する)
+  get titleYearMonth() {
     const reportName = this.report.ReportName__c;
-    return reportName ? `勤務実績入力（${reportName}）` : '勤務実績入力';
+    return reportName ? `（${reportName}）` : '';
   }
 
   get saveDisabled() {
@@ -216,6 +215,18 @@ export default class WorktimeInput extends NavigationMixin(LightningElement) {
       }
       return this.decorate({ ...row, [field]: value });
     });
+  }
+
+  // カード右上のボタン(モバイルは先頭のボタンと▼メニューで表示する。name は押したときに呼ぶ処理)
+  get headerActions() {
+    return [
+      { name: 'handleSave', label: '保存', disabled: this.saveDisabled },
+      { name: 'handleCancel', label: 'キャンセル', disabled: this.isLoading }
+    ];
+  }
+
+  handleHeaderAction(event) {
+    this[event.detail.name]();
   }
 
   handleSave() {

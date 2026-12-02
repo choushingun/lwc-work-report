@@ -148,6 +148,19 @@ export default class Resume extends NavigationMixin(LightningElement) {
     this.navigateTo(event.currentTarget.dataset.page);
   }
 
+  // カード右上のボタン(モバイルは先頭のボタンと▼メニューで表示する。name は押したときに呼ぶ処理)
+  get headerActions() {
+    return [
+      // モバイルでは履歴詳細作成を履歴詳細セクションの右上に表示するため、ここには出さない
+      { name: 'handleCreateDetail', label: '履歴詳細作成', disabled: this.isLoading, mobileHidden: true },
+      { name: 'handleExportResume', label: '履歴書出力', disabled: this.isLoading }
+    ];
+  }
+
+  handleHeaderAction(event) {
+    this[event.detail.name]();
+  }
+
   // 履歴詳細の入力ダイアログを開く(新規作成)
   handleCreateDetail() {
     this.openDetailDialog('履歴詳細の新規作成', null, false);

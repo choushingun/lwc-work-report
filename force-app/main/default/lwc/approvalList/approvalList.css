@@ -14,16 +14,27 @@
   width: 9rem;
 }
 
+/* モバイル(幅 48em 未満)：1行目はタイトルとボタン、2行目に年月を表示する */
+@media (max-width: 47.9375em) {
+  .header-actions {
+    order: 2;
+  }
+
+  /* 年月は右寄せにする(ボタンの右端とそろえる) */
+  .month-nav {
+    order: 3;
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+}
+
 /* 一覧のタイトル行・データ行の上下余白(勤務表一覧と同じ) */
 .report-table th,
 .report-table td {
   padding-top: 0.375rem;
   padding-bottom: 0.375rem;
-}
-
-/* 番号の列(一覧全体での通し番号。履歴書画面の履歴詳細一覧と同じ) */
-.col-no {
-  width: 3rem;
 }
 
 /* チェックボックスの列は最小幅にする */

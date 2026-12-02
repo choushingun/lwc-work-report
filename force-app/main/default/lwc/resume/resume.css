@@ -76,6 +76,18 @@
   width: 3rem;
 }
 
+/* モバイル(幅 48em 未満)：№列の幅と左の余白を少し減らす */
+@media (max-width: 47.9375em) {
+  .col-no {
+    width: 2rem;
+  }
+
+  .detail-table th:first-child,
+  .detail-table td:first-child {
+    padding-left: 0.75rem;
+  }
+}
+
 .col-action {
   width: 7.5rem;
 }
@@ -133,4 +145,16 @@
 c-confirm-dialog {
   position: relative;
   z-index: 9100;
+}
+
+/* セクション見出しの右端に重ねて置くボタン(モバイルの新規作成。画面右上のボタンと同じ見た目にする) */
+.section-title-wrapper {
+  position: relative;
+}
+
+.section-action {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  transform: translateY(-50%);
 }

@@ -3,7 +3,8 @@
     <apiVersion>68.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>履歴書 基本情報</masterLabel>
-    <description>ログイン社員の履歴書用の基本情報(氏名・フリガナ・性別・学歴・最寄駅など)を参照・保存するExperience Cloud用画面</description>
+    <description
+  >ログイン社員の履歴書用の基本情報(氏名・フリガナ・性別・学歴・最寄駅など)を参照・保存するExperience Cloud用画面</description>
     <targets>
         <target>lightningCommunity__Page</target>
         <target>lightningCommunity__Default</target>

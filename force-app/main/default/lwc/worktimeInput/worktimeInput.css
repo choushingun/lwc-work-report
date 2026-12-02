@@ -161,3 +161,23 @@
   padding-top: 1.25rem;
   padding-bottom: 1.25rem;
 }
+
+/* モバイル(幅 48em 未満)：タイトルが入りきらないため、後ろの（年月）を表示しない */
+@media (max-width: 47.9375em) {
+  .title-year-month {
+    display: none;
+  }
+}
+
+/* モバイル(幅 48em 未満)：ダイアログが右に寄らないよう、左右を同じ余白(1rem)にして中央に置く(SLDSの左右の余白は使わない。履歴詳細の編集と同じ) */
+@media (max-width: 47.9375em) {
+  .cancel-confirm {
+    box-sizing: border-box;
+    width: calc(100% - 2rem);
+    max-width: none;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}

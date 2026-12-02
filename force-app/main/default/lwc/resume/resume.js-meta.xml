@@ -3,7 +3,8 @@
     <apiVersion>68.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>履歴書</masterLabel>
-    <description>ログイン社員の履歴書(履歴情報の各入力画面へのリンク・履歴詳細の一覧)を表示し、履歴詳細の新規作成・編集・複製(ダイアログで入力)・削除と履歴書(Excel)の出力を行うExperience Cloud用画面</description>
+    <description
+  >ログイン社員の履歴書(履歴情報の各入力画面へのリンク・履歴詳細の一覧)を表示し、履歴詳細の新規作成・編集・複製(ダイアログで入力)・削除と履歴書(Excel)の出力を行うExperience Cloud用画面</description>
     <targets>
         <target>lightningCommunity__Page</target>
         <target>lightningCommunity__Default</target>

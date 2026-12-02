@@ -88,3 +88,10 @@
   /* 標準より少し大きくし、少し上げる(部品に大きさの指定がないため拡大で表示する。上げる量は個人設定画面より1px少なくする) */
   transform: translateY(-1px) scale(1.25);
 }
+
+/* モバイル(幅 48em 未満)：項目のヘルプ(ⓘ)はタップしにくく意味がないため表示しない */
+@media (max-width: 47.9375em) {
+  lightning-helptext {
+    display: none;
+  }
+}

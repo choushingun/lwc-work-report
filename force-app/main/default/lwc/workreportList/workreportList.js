@@ -77,6 +77,19 @@ export default class WorkreportList extends NavigationMixin(LightningElement) {
     this.isAuthenticated = true;
   }
 
+  // カード右上のボタン(モバイルは先頭のボタンと▼メニューで表示する。name は押したときに呼ぶ処理)
+  get headerActions() {
+    return [
+      // モバイルでは先頭の新規勤務表をボタンで表示し、打刻するは▼メニューに入れる
+      { name: 'handleCreateReport', label: '新規勤務表', disabled: this.isLoading },
+      { name: 'handleClockInOut', label: '打刻する', disabled: this.isLoading }
+    ];
+  }
+
+  handleHeaderAction(event) {
+    this[event.detail.name]();
+  }
+
   handleClockInOut() {
     this.callApex(async () => {
       const message = await clockInOut({ sessionKey: this.sessionKey });

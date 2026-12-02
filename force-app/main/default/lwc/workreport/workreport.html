@@ -6,41 +6,12 @@
     <lightning-card lwc:if={isAuthenticated} icon-name="standard:timesheet">
       <span slot="title" class="slds-text-heading_medium slds-text-color_default page-title">勤務表</span>
       <!-- ボタンはSalesforce標準画面と同じく右上にまとめて表示する(上長として部下の勤務表を参照している場合は表示しない) -->
-      <lightning-button-group lwc:if={isOwner} slot="actions">
-        <lightning-button
-          label="情報編集"
-          title="勤務条件・承認者・プロジェクトを編集します。"
-          disabled={editDisabled}
-          onclick={handleEditReport}
-        ></lightning-button>
-        <lightning-button
-          label="実績入力"
-          title="勤務実績(会社提出分)を入力します。"
-          disabled={worktimeInputDisabled}
-          onclick={handleWorktimeInput}
-        ></lightning-button>
-        <lightning-button
-          label="打刻する"
-          title={clockTitle}
-          disabled={clockDisabled}
-          onclick={handleClockInOut}
-        ></lightning-button>
-        <!-- 作成完了(月末締め済)の場合は締め取消、それ以外は月末締めを表示する -->
-        <lightning-button
-          lwc:if={isCompleted}
-          label="締め取消"
-          title="月末締めを取り消してドラフトに戻します。"
-          disabled={cancelCompleteDisabled}
-          onclick={handleCancelComplete}
-        ></lightning-button>
-        <lightning-button
-          lwc:else
-          label="月末締め"
-          title="月末締めをすると編集ができなくなります。(その月になってから押せます)"
-          disabled={completeDisabled}
-          onclick={handleComplete}
-        ></lightning-button>
-      </lightning-button-group>
+      <c-action-group
+        lwc:if={isOwner}
+        slot="actions"
+        actions={headerActions}
+        onaction={handleHeaderAction}
+      ></c-action-group>
 
       <div class="slds-p-horizontal_medium">
         <!-- 勤務表情報 -->
@@ -70,8 +41,9 @@
                       <div class="slds-grid slds-grid_vertical-align-center">
                         <span>{report.Status__c}</span>
                         <template lwc:if={statusDateTime}>
+                          <!-- モバイルでは申請状況の日時を表示しない -->
                           <lightning-formatted-date-time
-                            class="slds-m-left_small"
+                            class="slds-m-left_small slds-show_medium"
                             value={statusDateTime}
                             year="numeric"
                             month="2-digit"
@@ -130,15 +102,29 @@
                   <tr>
                     <th scope="row" class="info-label">勤務レポート</th>
                     <!-- 月末締めで作成した勤務表ファイルがある場合のみファイル名を表示し、クリックでダウンロードする -->
+                    <!-- モバイルではファイル名が長くて表示しきれないため、ダウンロードアイコンで表示する -->
                     <td>
-                      <a
-                        lwc:if={hasReportFile}
-                        href="#"
-                        class="download-link"
-                        title="クリックすると勤務表ファイルをダウンロードします。"
-                        onclick={handleDownloadReport}
-                        >{reportFileName}</a
-                      >
+                      <template lwc:if={hasReportFile}>
+                        <a
+                          href="#"
+                          class="download-link slds-show_medium"
+                          title="クリックすると勤務表ファイルをダウンロードします。"
+                          onclick={handleDownloadReport}
+                          >{reportFileName}</a
+                        >
+                        <a
+                          href="#"
+                          class="slds-hide_medium"
+                          title={reportFileName}
+                          onclick={handleDownloadReport}
+                        >
+                          <lightning-icon
+                            icon-name="doctype:excel"
+                            alternative-text={reportFileName}
+                            size="small"
+                          ></lightning-icon>
+                        </a>
+                      </template>
                     </td>
                   </tr>
                 </tbody>
@@ -154,14 +140,14 @@
           </h3>
           <div lwc:if={hasWorktimes} class="slds-grid slds-wrap slds-gutters_x-small section-body">
             <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
-              <table class="slds-table slds-table_bordered slds-no-row-hover worktime-table">
+              <table class="slds-table slds-table_bordered slds-no-row-hover worktime-table first-half-table">
                 <thead>
                   <tr>
                     <th scope="col" class="col-day">実績日</th>
                     <th scope="col" class="slds-text-align_center col-week">曜日</th>
-                    <th scope="col" class="slds-text-align_right">開始時間</th>
-                    <th scope="col" class="slds-text-align_right">終了時間</th>
-                    <th scope="col" class="slds-text-align_right">休憩</th>
+                    <th scope="col" class="slds-text-align_right slds-show_medium">開始時間</th>
+                    <th scope="col" class="slds-text-align_right slds-show_medium">終了時間</th>
+                    <th scope="col" class="slds-text-align_right slds-show_medium">休憩</th>
                     <th scope="col" class="slds-text-align_right">作業時間</th>
                   </tr>
                 </thead>
@@ -178,10 +164,10 @@
                           class="memo-icon slds-m-left_xx-small"
                         ></lightning-icon>
                       </td>
-                      <td class="slds-text-align_center"><span class={wt.weekClass}>{wt.week}</span></td>
-                      <td class="slds-text-align_right"><span class={wt.timeClass}>{wt.startTime}</span></td>
-                      <td class="slds-text-align_right"><span class={wt.timeClass}>{wt.endTime}</span></td>
-                      <td class="slds-text-align_right">{wt.restTime}</td>
+                      <td class="slds-text-align_center col-week"><span class={wt.weekClass}>{wt.week}</span></td>
+                      <td class="slds-text-align_right slds-show_medium"><span class={wt.timeClass}>{wt.startTime}</span></td>
+                      <td class="slds-text-align_right slds-show_medium"><span class={wt.timeClass}>{wt.endTime}</span></td>
+                      <td class="slds-text-align_right slds-show_medium">{wt.restTime}</td>
                       <td class="slds-text-align_right">{wt.workHoursLabel}</td>
                     </tr>
                   </template>
@@ -189,14 +175,14 @@
               </table>
             </div>
             <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
-              <table class="slds-table slds-table_bordered slds-no-row-hover worktime-table">
+              <table class="slds-table slds-table_bordered slds-no-row-hover worktime-table second-half-table">
                 <thead class="slds-show_large">
                   <tr>
                     <th scope="col" class="col-day">実績日</th>
                     <th scope="col" class="slds-text-align_center col-week">曜日</th>
-                    <th scope="col" class="slds-text-align_right">開始時間</th>
-                    <th scope="col" class="slds-text-align_right">終了時間</th>
-                    <th scope="col" class="slds-text-align_right">休憩</th>
+                    <th scope="col" class="slds-text-align_right slds-show_medium">開始時間</th>
+                    <th scope="col" class="slds-text-align_right slds-show_medium">終了時間</th>
+                    <th scope="col" class="slds-text-align_right slds-show_medium">休憩</th>
                     <th scope="col" class="slds-text-align_right">作業時間</th>
                   </tr>
                 </thead>
@@ -213,10 +199,10 @@
                           class="memo-icon slds-m-left_xx-small"
                         ></lightning-icon>
                       </td>
-                      <td class="slds-text-align_center"><span class={wt.weekClass}>{wt.week}</span></td>
-                      <td class="slds-text-align_right"><span class={wt.timeClass}>{wt.startTime}</span></td>
-                      <td class="slds-text-align_right"><span class={wt.timeClass}>{wt.endTime}</span></td>
-                      <td class="slds-text-align_right">{wt.restTime}</td>
+                      <td class="slds-text-align_center col-week"><span class={wt.weekClass}>{wt.week}</span></td>
+                      <td class="slds-text-align_right slds-show_medium"><span class={wt.timeClass}>{wt.startTime}</span></td>
+                      <td class="slds-text-align_right slds-show_medium"><span class={wt.timeClass}>{wt.endTime}</span></td>
+                      <td class="slds-text-align_right slds-show_medium">{wt.restTime}</td>
                       <td class="slds-text-align_right">{wt.workHoursLabel}</td>
                     </tr>
                   </template>

@@ -84,6 +84,7 @@
         <name>GlobalValueSet</name>
     </types>
     <types>
+        <members>actionGroup</members>
         <members>approvalList</members>
         <members>auth</members>
         <members>confirmDialog</members>

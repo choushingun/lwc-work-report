@@ -168,21 +168,24 @@
       <div class="slds-modal__footer dialog-footer">
         <div class="footer-move">
           <template lwc:if={showMoveButtons}>
-            <button class="slds-button slds-button_neutral" disabled={isPreviousDisabled} onclick={handlePrevious}>
-              <lightning-icon
-                icon-name="utility:chevronleft"
-                size="xx-small"
-                class="slds-m-right_x-small"
-              ></lightning-icon>
-              前へ
+            <!-- モバイルでは文字を表示せず、アイコンだけのボタンにする -->
+            <button
+              class="slds-button slds-button_neutral move-button"
+              title="前へ"
+              disabled={isPreviousDisabled}
+              onclick={handlePrevious}
+            >
+              <lightning-icon icon-name="utility:chevronleft" size="xx-small" class="move-icon_left"></lightning-icon>
+              <span class="move-label">前へ</span>
             </button>
-            <button class="slds-button slds-button_neutral" disabled={isNextDisabled} onclick={handleNext}>
-              次へ
-              <lightning-icon
-                icon-name="utility:chevronright"
-                size="xx-small"
-                class="slds-m-left_x-small"
-              ></lightning-icon>
+            <button
+              class="slds-button slds-button_neutral move-button"
+              title="次へ"
+              disabled={isNextDisabled}
+              onclick={handleNext}
+            >
+              <span class="move-label">次へ</span>
+              <lightning-icon icon-name="utility:chevronright" size="xx-small" class="move-icon_right"></lightning-icon>
             </button>
           </template>
         </div>

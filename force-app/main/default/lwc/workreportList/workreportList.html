@@ -11,14 +11,15 @@
             <lightning-icon icon-name="standard:timesheet" size="small"></lightning-icon>
           </div>
           <div class="slds-media__body">
-            <h1 class="slds-card__header-title slds-truncate slds-text-heading_medium slds-text-color_default page-title">勤務表一覧</h1>
+            <h1
+              class="slds-card__header-title slds-truncate slds-text-heading_medium slds-text-color_default page-title"
+            >
+              勤務表一覧
+            </h1>
           </div>
         </header>
         <!-- ボタンはSalesforce標準画面と同じく右上にまとめて表示する(勤務表参照画面と同じ) -->
-        <lightning-button-group class="slds-no-flex">
-          <lightning-button label="打刻する" disabled={isLoading} onclick={handleClockInOut}></lightning-button>
-          <lightning-button label="新規勤務表" disabled={isLoading} onclick={handleCreateReport}></lightning-button>
-        </lightning-button-group>
+        <c-action-group class="slds-no-flex" actions={headerActions} onaction={handleHeaderAction}></c-action-group>
       </div>
 
       <div class="slds-card__body slds-card__body_inner card-body">
@@ -26,8 +27,9 @@
           <table class="slds-table slds-table_bordered slds-no-row-hover slds-table_cell-buffer report-table">
             <thead>
               <tr class="slds-line-height_reset">
-                <th scope="col" class="slds-text-align_right col-no">№</th>
-                <th scope="col">アクション</th>
+                <!-- モバイルでは№列とアクション列を表示しない -->
+                <th scope="col" class="slds-text-align_right col-no slds-show_medium">№</th>
+                <th scope="col" class="slds-show_medium">アクション</th>
                 <th scope="col">勤務表名</th>
                 <th scope="col" class="slds-text-align_right slds-show_medium">勤務日数</th>
                 <th scope="col" class="slds-text-align_right slds-show_medium">標準時間</th>
@@ -40,8 +42,8 @@
             <tbody>
               <template for:each={displayReports} for:item="report">
                 <tr key={report.Id}>
-                  <td class="slds-text-align_right">{report.no}</td>
-                  <td>
+                  <td class="slds-text-align_right slds-show_medium">{report.no}</td>
+                  <td class="slds-show_medium">
                     <div class="slds-button-group" role="group">
                       <button
                         class="slds-button slds-button_icon slds-button_icon-border-filled action-button"

@@ -136,3 +136,10 @@ div.form-row.photo-row {
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
 }
+
+/* モバイル(幅 48em 未満)：項目のヘルプ(ⓘ)はタップしにくく意味がないため表示しない */
+@media (max-width: 47.9375em) {
+  lightning-helptext {
+    display: none;
+  }
+}

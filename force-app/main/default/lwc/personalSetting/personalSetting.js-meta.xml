@@ -3,7 +3,8 @@
     <apiVersion>68.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>個人情報設定</masterLabel>
-    <description>ログイン社員の上司・勤務表特別送付先・証明写真を設定し、パスワード変更メールを送るExperience Cloud用画面</description>
+    <description
+  >ログイン社員の上司・勤務表特別送付先・証明写真を設定し、パスワード変更メールを送るExperience Cloud用画面</description>
     <targets>
         <target>lightningCommunity__Page</target>
         <target>lightningCommunity__Default</target>

@@ -1,4 +1,4 @@
-/* 左に写真・設定・通知、右にメニューを並べる(画面幅が狭い場合は折り返す) */
+/* 左に写真、右にメニューを並べる(モバイルではメニューを3本線のボタンにまとめる) */
 .workreport-nav {
   display: flex;
   flex-wrap: wrap;
@@ -8,7 +8,7 @@
   padding: 0.5rem 1rem;
 }
 
-/* 写真・設定・通知は少し右に寄せる */
+/* 写真は少し右に寄せる */
 .nav-tools {
   display: flex;
   align-items: center;
@@ -16,7 +16,7 @@
   padding-left: 0.5rem;
 }
 
-/* 写真は正方形に切り抜く(縦横比は保ったまま中央に合わせる) */
+/* 写真は正方形に切り抜く(縦横比は保ったまま中央に合わせる。クリックで個人設定画面へ) */
 .photo {
   display: inline-flex;
   align-items: center;
@@ -32,7 +32,7 @@
   object-fit: cover;
 }
 
-/* 設定・通知のアイコン(グレー) */
+/* 写真のボタン・写真がない場合の人型アイコン(グレー) */
 .tool-button {
   display: inline-flex;
   align-items: center;
@@ -43,15 +43,27 @@
   cursor: pointer;
 }
 
-.tool-button_disabled {
-  cursor: default;
-}
-
 .tool-icon {
   --slds-c-icon-color-foreground-default: #919191;
 }
 
-.tool-button:hover:not(.tool-button_disabled) .tool-icon {
+.tool-button:hover .tool-icon {
+  --slds-c-icon-color-foreground-default: #444444;
+}
+
+/* 3本線のメニューボタンはモバイルのみ表示する */
+.menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.menu-button:hover .tool-icon {
   --slds-c-icon-color-foreground-default: #444444;
 }
 
@@ -87,16 +99,6 @@
   border-bottom-color: #0176d3;
 }
 
-/* 作成中の項目はグレーにし、マウスを乗せても下線を出さない(通知アイコンと同じグレー) */
-.nav-list .nav-item_disabled {
-  display: inline-block;
-  padding: 0.25rem 0;
-  color: #919191;
-  font-size: 1rem;
-  border-bottom: 2px solid transparent;
-  cursor: default;
-}
-
 /* 表示中の画面の項目は青い下線で示す(文字は黒のまま) */
 .nav-list .nav-item_active,
 .nav-list .nav-item_active:link,
@@ -104,4 +106,53 @@
 .nav-list .nav-item_active:hover,
 .nav-list .nav-item_active:focus {
   border-bottom-color: #0176d3;
+}
+
+/* モバイル(幅 48em 未満)：メニューは3本線のボタンで開き、ヘッダーの下に縦に並べる */
+@media (max-width: 47.9375em) {
+  .menu-button {
+    display: inline-flex;
+  }
+
+  .nav-list {
+    display: none;
+  }
+
+  .nav-list.nav-list_open {
+    display: flex;
+    flex-direction: column;
+    flex-basis: 100%;
+    gap: 0;
+    margin: 0 -1rem -0.5rem;
+    border-top: 1px solid #e5e5e5;
+  }
+
+  .nav-list .nav-item,
+  .nav-list .nav-item:link,
+  .nav-list .nav-item:visited,
+  .nav-list .nav-item:hover,
+  .nav-list .nav-item:focus,
+  .nav-list .nav-item:active {
+    display: block;
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid #e5e5e5;
+    border-left: 3px solid transparent;
+  }
+
+  /* マウスを乗せた項目は背景をグレーにする */
+  .nav-list .nav-item:hover,
+  .nav-list .nav-item:focus {
+    border-bottom-color: #e5e5e5;
+    background-color: #f3f3f3;
+  }
+
+  /* 表示中の画面の項目は左に青い線を付ける */
+  .nav-list .nav-item_active,
+  .nav-list .nav-item_active:link,
+  .nav-list .nav-item_active:visited,
+  .nav-list .nav-item_active:hover,
+  .nav-list .nav-item_active:focus {
+    border-bottom-color: #e5e5e5;
+    border-left-color: #0176d3;
+  }
 }

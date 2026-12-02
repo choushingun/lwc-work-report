@@ -10,11 +10,16 @@
             <lightning-icon icon-name="standard:approval" size="small"></lightning-icon>
           </div>
           <div class="slds-media__body">
-            <h1 class="slds-card__header-title slds-truncate slds-text-heading_medium slds-text-color_default page-title">勤務承認一覧</h1>
+            <h1
+              class="slds-card__header-title slds-truncate slds-text-heading_medium slds-text-color_default page-title"
+            >
+              勤務承認一覧
+            </h1>
           </div>
         </header>
-        <!-- 年月の切替(年月は共通部品(年月カレンダー)で選ぶ。直接入力もできる) -->
-        <div class="slds-no-flex slds-grid month-nav">
+        <!-- 年月の切替(年月は共通部品(年月カレンダー)で選ぶ。直接入力もできる)
+             モバイルではタイトルの横に入りきらないため、次の行に表示する(CSSで並び順を変える) -->
+        <div class="slds-no-flex month-nav">
           <c-year-month-picker
             class="month-picker"
             label="年月"
@@ -25,24 +30,12 @@
             disabled={isLoading}
             onchange={handleMonthChange}
           ></c-year-month-picker>
-          <lightning-button-group class="slds-m-left_small">
-            <lightning-button
-              label="承認"
-              title="選択した勤務表をまとめて承認する"
-              onclick={handleApprove}
-            ></lightning-button>
-            <lightning-button
-              label="却下"
-              title="選択した勤務表をまとめて却下する"
-              onclick={handleReject}
-            ></lightning-button>
-            <lightning-button
-              label="自社送付"
-              title="選択した勤務表をまとめて自社へ送付する"
-              onclick={handleSendReports}
-            ></lightning-button>
-          </lightning-button-group>
         </div>
+        <c-action-group
+          class="slds-no-flex slds-m-left_small header-actions"
+          actions={headerActions}
+          onaction={handleHeaderAction}
+        ></c-action-group>
       </div>
 
       <div class="slds-card__body slds-card__body_inner card-body">
@@ -50,7 +43,6 @@
           <table class="slds-table slds-table_bordered slds-no-row-hover slds-table_cell-buffer report-table">
             <thead>
               <tr class="slds-line-height_reset">
-                <th scope="col" class="slds-text-align_right col-no">№</th>
                 <th scope="col" class="col-check">
                   <div class="check-cell check-cell_header">
                     <div class="slds-checkbox">
@@ -71,7 +63,7 @@
                 <th scope="col">勤務表名</th>
                 <th scope="col" class="slds-text-align_right slds-show_medium">勤務日数</th>
                 <th scope="col" class="slds-text-align_right slds-show_medium">標準時間</th>
-                <th scope="col" class="slds-text-align_right">時間</th>
+                <th scope="col" class="slds-text-align_right slds-show_medium">時間</th>
                 <th scope="col" class="slds-text-align_right slds-show_medium">残業(不足)時間</th>
                 <th scope="col" class="slds-text-align_center">状況</th>
                 <th scope="col" class="slds-show_medium">日付(申請/承認)</th>
@@ -80,7 +72,6 @@
             <tbody>
               <template for:each={displayReports} for:item="report">
                 <tr key={report.Id}>
-                  <td class="slds-text-align_right">{report.no}</td>
                   <td class="col-check">
                     <div class="check-cell">
                       <div class="slds-checkbox">
@@ -99,11 +90,11 @@
                     </div>
                   </td>
                   <td>
-                    <a href="#" data-id={report.Id} onclick={handleViewReport}>{report.Name}</a>
+                    <a href="#" data-id={report.Id} onclick={handleViewReport}>{report.displayName}</a>
                   </td>
                   <td class="slds-text-align_right slds-show_medium">{report.workDaysLabel}</td>
                   <td class="slds-text-align_right slds-show_medium">{report.StandardWorktime__c}</td>
-                  <td class="slds-text-align_right">
+                  <td class="slds-text-align_right slds-show_medium">
                     <lightning-formatted-number
                       value={report.TotalWorkTime__c}
                       minimum-fraction-digits="2"

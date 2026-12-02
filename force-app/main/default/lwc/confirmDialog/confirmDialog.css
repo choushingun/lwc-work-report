@@ -34,3 +34,16 @@
   text-decoration: none;
   border: none;
 }
+
+/* モバイル(幅 48em 未満)：ダイアログが右に寄らないよう、左右を同じ余白(1rem)にして中央に置く(SLDSの左右の余白は使わない。履歴詳細の編集と同じ) */
+@media (max-width: 47.9375em) {
+  .dialog {
+    box-sizing: border-box;
+    width: calc(100% - 2rem);
+    max-width: none;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}

@@ -18,13 +18,7 @@
         </a>
       </div>
 
-      <div
-        lwc:if={errorMessage}
-        class="slds-text-color_error slds-m-bottom_small"
-        role="alert"
-      >
-        {errorMessage}
-      </div>
+      <div lwc:if={errorMessage} class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</div>
 
       <!-- 必須マーク(*)をラベルの後ろに出すため、標準のラベルは隠して独自に表示する -->
       <div class="field-label">メールアドレス<abbr class="slds-required required-mark" title="必須">*</abbr></div>

@@ -72,6 +72,21 @@
   white-space: nowrap;
 }
 
+/* モバイル(開始・終了・休憩を表示しない場合)は前半・後半の表が上下に並ぶため、列幅を固定して縦位置を揃える */
+@media (max-width: 47.9375em) {
+  .worktime-table {
+    table-layout: fixed;
+  }
+
+  .worktime-table .col-day {
+    width: 50%;
+  }
+
+  .worktime-table .col-week {
+    width: 20%;
+  }
+}
+
 /* 当日の実績行 */
 .row-today td {
   background-color: #d8edff;
@@ -107,5 +122,46 @@
 @media (min-width: 64em) {
   .filler-row {
     display: table-row;
+  }
+}
+
+/* 前半・後半の表が上下に並ぶ画面では、境目の線を他の行の区切り線と同じにする
+   (表の外枠は行の区切り線と色が違うため、前半の下枠・後半の上枠を消し、後半1行目の区切り線だけを残す) */
+@media (max-width: 63.9375em) {
+  .first-half-table {
+    border-bottom: none;
+  }
+
+  .second-half-table {
+    border-top: none;
+  }
+}
+
+/* 勤務表の情報も、3つの表が上下に並ぶ画面では境目の線を他の行の区切り線と同じにし、項目名の列幅をそろえる(勤務実績と同じ) */
+@media (max-width: 63.9375em) {
+  .info-table {
+    table-layout: fixed;
+  }
+
+  .slds-col:not(:last-child) > .info-table {
+    border-bottom: none;
+  }
+
+  .slds-col:not(:first-child) > .info-table {
+    border-top: none;
+  }
+}
+
+/* 勤務表の情報は、項目名・値が列に収まらない場合は折り返して表示する(SLDSの表は折り返さないため) */
+.info-table th,
+.info-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* モバイル(幅 48em 未満)：備考ありのアイコン(マウスを乗せて備考を見るもの)はタップしても見られないため表示しない */
+@media (max-width: 47.9375em) {
+  .memo-icon {
+    display: none;
   }
 }

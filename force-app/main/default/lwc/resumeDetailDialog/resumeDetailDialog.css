@@ -48,6 +48,82 @@
   --slds-c-icon-color-foreground-default: currentColor;
 }
 
+/* 前へ・次へのアイコンと文字の間を空ける */
+.move-icon_left {
+  margin-right: 0.5rem;
+}
+
+.move-icon_right {
+  margin-left: 0.5rem;
+}
+
+/* モバイル(幅 48em 未満)：
+   ・ダイアログが画面上部のヘッダーに隠れないよう、上に余白を空ける
+   ・前へ・次へはボタンが1行に収まらないため、文字を表示せずアイコンだけにする */
+@media (max-width: 47.9375em) {
+  /* 左右は同じ余白(1rem)にして中央に置く(SLDSの左右の余白は使わない) */
+  .dialog {
+    box-sizing: border-box;
+    width: calc(100% - 2rem);
+    margin-left: auto;
+    margin-right: auto;
+    padding: 5rem 0 1rem;
+  }
+
+  .move-label {
+    display: none;
+  }
+
+  /* 前へ・次へは履歴詳細一覧のアクションボタンと同じく、正方形のボタンをつなげて表示する */
+  .footer-move {
+    gap: 0;
+  }
+
+  .move-button,
+  .move-button:hover,
+  .move-button:focus {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    line-height: 1;
+    border: 1px solid #c9c9c9;
+    background-color: #ffffff;
+  }
+
+  .move-button:hover:not(:disabled) {
+    background-color: #f3f3f3;
+  }
+
+  .move-button:first-child {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  /* ボタン同士の境目の枠が二重にならないようにする */
+  .move-button + .move-button {
+    margin-left: -1px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  /* アイコンは一覧の編集ボタンと同じ青(押せない場合はグレー) */
+  .footer-move .move-button lightning-icon {
+    --slds-c-icon-color-foreground-default: #0176d3;
+  }
+
+  .footer-move .move-button:disabled lightning-icon {
+    --slds-c-icon-color-foreground-default: #c9c9c9;
+  }
+
+  .move-icon_left,
+  .move-icon_right {
+    margin: 0;
+  }
+}
+
 /* 「保存して新規」の完了メッセージ */
 .notice {
   margin-bottom: 0.75rem;
@@ -162,4 +238,11 @@
 c-confirm-dialog {
   position: relative;
   z-index: 9100;
+}
+
+/* モバイル(幅 48em 未満)：項目のヘルプ(ⓘ)はタップしにくく意味がないため表示しない */
+@media (max-width: 47.9375em) {
+  lightning-helptext {
+    display: none;
+  }
 }

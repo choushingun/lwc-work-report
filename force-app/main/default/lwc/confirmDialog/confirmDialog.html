@@ -21,13 +21,18 @@
         ></lightning-button-icon>
         <h1 id="dialog-heading" class="slds-modal__title">{title}</h1>
       </div>
-      <div id="dialog-message" class="slds-modal__content slds-p-horizontal_medium slds-p-top_medium slds-p-bottom_xx-large">
+      <div
+        id="dialog-message"
+        class="slds-modal__content slds-p-horizontal_medium slds-p-top_medium slds-p-bottom_xx-large"
+      >
         <template for:each={messageLines} for:item="line">
           <p key={line.key} class={messageClass}>{line.text}</p>
         </template>
         <!-- 必須マークはラベルの後ろに置く(他の画面と同じ) -->
         <div lwc:if={inputLabel} class="slds-form-element slds-m-top_small">
-          <span class="slds-form-element__label">{inputLabel}<abbr class="slds-required required-mark" title="必須">*</abbr></span>
+          <span class="slds-form-element__label"
+            >{inputLabel}<abbr class="slds-required required-mark" title="必須">*</abbr></span
+          >
           <lightning-textarea
             class="dialog-input"
             label={inputLabel}
@@ -39,7 +44,9 @@
         </div>
       </div>
       <div class="slds-modal__footer dialog-footer">
-        <button lwc:if={cancelLabel} class="slds-button slds-button_neutral" onclick={handleClose}>{cancelLabel}</button>
+        <button lwc:if={cancelLabel} class="slds-button slds-button_neutral" onclick={handleClose}>
+          {cancelLabel}
+        </button>
         <button class="slds-button slds-button_brand confirm-button" onclick={handleConfirm}>{confirmLabel}</button>
       </div>
     </div>

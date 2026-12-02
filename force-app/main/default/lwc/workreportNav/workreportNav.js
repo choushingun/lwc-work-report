@@ -16,10 +16,11 @@ const MENU_ITEMS = [
     subPaths: ['/workreport-view', '/workreport-input', '/worktime-input']
   },
   { label: '勤務承認', path: '/approval-list', managerOnly: true },
-  { label: '履歴書', path: '/resume', subPaths: ['/resume-contact-info', '/resume-skill', '/resume-project', '/resume-education'] },
-  // イベント・ナレッジは作成中のため、グレーで表示してクリックできないようにする(通知アイコンと同じ)
-  { label: 'イベント', disabled: true },
-  { label: 'ナレッジ', disabled: true },
+  {
+    label: '履歴書',
+    path: '/resume',
+    subPaths: ['/resume-contact-info', '/resume-skill', '/resume-project', '/resume-education']
+  },
   { label: 'ログアウト', path: '/workreport-logout' }
 ];
 
@@ -35,6 +36,8 @@ export default class WorkreportNav extends NavigationMixin(LightningElement) {
   // 写真(data URL。写真がない場合は人型アイコンを表示する)
   photoUrl;
   currentPath = '';
+  // モバイルでメニューを開いている
+  isMenuOpen = false;
 
   // 個人情報設定画面で写真などを変更したら、ヘッダー情報を取得し直す
   handleProfileChange = () => {
@@ -54,6 +57,7 @@ export default class WorkreportNav extends NavigationMixin(LightningElement) {
   @wire(CurrentPageReference)
   setPageReference() {
     this.currentPath = window.location.pathname;
+    this.isMenuOpen = false;
     this.checkSession();
   }
 
@@ -83,7 +87,7 @@ export default class WorkreportNav extends NavigationMixin(LightningElement) {
   }
 
   get photoTitle() {
-    return this.photoUrl ? this.userName : '写真はアップロードされていません';
+    return this.photoUrl ? `${this.userName}(個人設定)` : '個人設定(写真はアップロードされていません)';
   }
 
   // 入力画面で未保存の変更がある場合は、確認ダイアログで「はい」を選んだときだけ移動する
@@ -96,11 +100,36 @@ export default class WorkreportNav extends NavigationMixin(LightningElement) {
     );
   }
 
+  get listClass() {
+    return this.isMenuOpen ? 'nav-list nav-list_open' : 'nav-list';
+  }
+
+  get menuExpanded() {
+    return this.isMenuOpen ? 'true' : 'false';
+  }
+
+  get menuIconName() {
+    return this.isMenuOpen ? 'utility:close' : 'utility:rows';
+  }
+
+  get menuButtonTitle() {
+    return this.isMenuOpen ? 'メニューを閉じる' : 'メニューを開く';
+  }
+
+  // モバイルの3本線のボタンでメニューを開閉する
+  handleMenuToggle() {
+    this.isMenuOpen = !this.isMenuOpen;
+  }
+
+  // Escキーで開いているメニューを閉じる
+  handleKeyDown(event) {
+    if (event.key === 'Escape' && this.isMenuOpen) {
+      this.isMenuOpen = false;
+    }
+  }
+
   get menuItems() {
     return MENU_ITEMS.filter((item) => !item.managerOnly || this.isManager).map((item) => {
-      if (item.disabled) {
-        return { ...item, key: item.label, disabledTitle: `${item.label}機能は作成中...` };
-      }
       const url = `${basePath}${item.path}`;
       const isActive = [item.path, ...(item.subPaths ?? [])].some((path) => this.currentPath === `${basePath}${path}`);
       return {
@@ -116,6 +145,7 @@ export default class WorkreportNav extends NavigationMixin(LightningElement) {
   handleClick(event) {
     event.preventDefault();
     const url = event.currentTarget.dataset.url;
+    this.isMenuOpen = false;
     confirmLeave(() =>
       this[NavigationMixin.Navigate]({
         type: 'standard__webPage',

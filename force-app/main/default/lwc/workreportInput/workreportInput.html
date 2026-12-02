@@ -4,12 +4,12 @@
     <!-- 初期表示失敗時(フォームを表示できない場合)もエラーが見えるよう、カードの外に出す -->
     <div lwc:if={showPageError} class="slds-notify slds-notify_alert slds-alert_error" role="alert">{errorMessage}</div>
     <lightning-card lwc:if={isAuthenticated} icon-name="standard:timesheet">
-      <span slot="title" class="slds-text-heading_medium slds-text-color_default page-title">{pageTitle}</span>
+      <!-- モバイルではタイトルの後ろの（年月）を表示しない(勤務実績入力画面と同じ) -->
+      <span slot="title" class="slds-text-heading_medium slds-text-color_default page-title"
+        >{pageTitle}<span lwc:if={titleYearMonth} class="title-year-month">{titleYearMonth}</span></span
+      >
       <!-- ボタンはSalesforce標準画面と同じく右上にまとめて表示する(勤務表参照画面と同じ) -->
-      <lightning-button-group slot="actions">
-        <lightning-button label="保存" disabled={saveDisabled} onclick={handleSave}></lightning-button>
-        <lightning-button label="キャンセル" disabled={isLoading} onclick={handleCancel}></lightning-button>
-      </lightning-button-group>
+      <c-action-group slot="actions" actions={headerActions} onaction={handleHeaderAction}></c-action-group>
 
       <div class="slds-p-horizontal_medium">
         <!-- 勤務条件 -->
@@ -20,9 +20,7 @@
           <lightning-layout multiple-rows class="section-body">
             <lightning-layout-item class="form-row" size="12" medium-device-size="6" padding="horizontal-small">
               <div class="slds-form-element slds-form-element_horizontal">
-                <span class="slds-form-element__label"
-                  >作業年月<abbr class="slds-required" title="必須">*</abbr></span
-                >
+                <span class="slds-form-element__label">作業年月<abbr class="slds-required" title="必須">*</abbr></span>
                 <div class="slds-form-element__control">
                   <!-- 選べる範囲は先々月～再来月(編集モードは変更不可) -->
                   <c-year-month-picker
