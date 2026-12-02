@@ -141,7 +141,6 @@ export default class PersonalSetting extends NavigationMixin(LightningElement) {
   // カード右上のボタン(モバイルは先頭のボタンと▼メニューで表示する。name は押したときに呼ぶ処理)
   get headerActions() {
     return [
-      { name: 'handleSave', label: '保存', disabled: this.isLoading },
       { name: 'handlePasswordChange', label: 'パスワード変更', disabled: this.isLoading }
     ];
   }

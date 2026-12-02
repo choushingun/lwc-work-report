@@ -107,6 +107,10 @@
           </lightning-layout>
         </div>
       </div>
+      <!-- 保存は画面の右下に置く(パスワード変更は別の操作のため右上に残す) -->
+      <div class="form-footer">
+        <button class="slds-button slds-button_brand" disabled={isLoading} onclick={handleSave}>保存</button>
+      </div>
     </lightning-card>
 
     <c-confirm-dialog

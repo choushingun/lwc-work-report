@@ -143,3 +143,10 @@ div.form-row.photo-row {
     display: none;
   }
 }
+
+/* 保存・キャンセルは画面の右下に置く(キャンセル、保存の順。ダイアログと同じ) */
+.form-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1rem 1rem 0.25rem;
+}

@@ -132,18 +132,6 @@ export default class ResumeProject extends NavigationMixin(LightningElement) {
     this[event.target.dataset.field] = event.target.value ?? '';
   }
 
-  // カード右上のボタン(モバイルは先頭のボタンと▼メニューで表示する。name は押したときに呼ぶ処理)
-  get headerActions() {
-    return [
-      { name: 'handleSave', label: '保存', disabled: this.isLoading },
-      { name: 'handleCancel', label: 'キャンセル', disabled: this.isLoading }
-    ];
-  }
-
-  handleHeaderAction(event) {
-    this[event.detail.name]();
-  }
-
   // 保存したら履歴書トップ画面へ戻る(エラー時はこの画面に残ってダイアログで表示する)
   handleSave() {
     const inputs = [...this.template.querySelectorAll('lightning-input, lightning-textarea')];

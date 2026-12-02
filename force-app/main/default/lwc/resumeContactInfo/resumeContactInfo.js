@@ -125,18 +125,6 @@ export default class ResumeContactInfo extends NavigationMixin(LightningElement)
     this.info = { ...this.info, [field]: event.detail.value ?? '' };
   }
 
-  // カード右上のボタン(モバイルは先頭のボタンと▼メニューで表示する。name は押したときに呼ぶ処理)
-  get headerActions() {
-    return [
-      { name: 'handleSave', label: '保存', disabled: this.isLoading },
-      { name: 'handleCancel', label: 'キャンセル', disabled: this.isLoading }
-    ];
-  }
-
-  handleHeaderAction(event) {
-    this[event.detail.name]();
-  }
-
   handleSave() {
     const inputs = [
       ...this.template.querySelectorAll('lightning-input, lightning-combobox, lightning-textarea, c-year-month-picker')

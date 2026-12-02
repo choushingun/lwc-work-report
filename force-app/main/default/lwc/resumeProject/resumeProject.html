@@ -5,8 +5,6 @@
     <div lwc:if={showPageError} class="slds-notify slds-notify_alert slds-alert_error" role="alert">{errorMessage}</div>
     <lightning-card lwc:if={isAuthenticated} icon-name="standard:work_type">
       <span slot="title" class="slds-text-heading_medium slds-text-color_default page-title">仕事経験</span>
-      <!-- ボタンはSalesforce標準画面と同じく右上にまとめて表示する(技術経験画面と同じ) -->
-      <c-action-group slot="actions" actions={headerActions} onaction={handleHeaderAction}></c-action-group>
 
       <div class="slds-p-horizontal_medium">
         <!-- 管理経験(人数の区分ごとに管理・期間(月)を入力する。履歴書テンプレートの管理経験欄と同じ) -->
@@ -125,6 +123,11 @@
             </lightning-layout-item>
           </lightning-layout>
         </div>
+      </div>
+      <!-- 保存・キャンセルは画面の右下に置く -->
+      <div class="form-footer">
+        <button class="slds-button slds-button_neutral" disabled={isLoading} onclick={handleCancel}>キャンセル</button>
+        <button class="slds-button slds-button_brand" disabled={isLoading} onclick={handleSave}>保存</button>
       </div>
     </lightning-card>
 
