@@ -31,6 +31,14 @@
 
 .slds-dropdown {
   z-index: 9000;
+  /* メニューの文字はボタン(情報編集など)と同じ大きさにする(SLDSのメニューは0.75remで小さく見えるため) */
+  font-size: inherit;
+}
+
+/* メニュー項目はタップしやすいよう、上下の余白を少し広げる */
+.slds-dropdown__item > a {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
 }
 
 /* モバイル(幅 48em 未満。ヘッダーのメニューと同じ)：▼メニュー付きのボタン群に切り替える */
