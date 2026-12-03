@@ -7,7 +7,8 @@
 public class WorkreportSession {
   // セッションが無効な場合のエラーメッセージ(画面側でログイン画面へ遷移する判定に使う)
   public static final String SESSION_INVALID = 'SESSION_INVALID';
-  private static final Integer SESSION_TIMEOUT_MINUTES = 30;
+  // 最後の操作からこの時間(分)が過ぎるとセッションを無効にする(2時間)
+  private static final Integer SESSION_TIMEOUT_MINUTES = 120;
 
   // 画面表示時の認証チェック(有効な場合は最終アクセス日時を更新する)
   @AuraEnabled
