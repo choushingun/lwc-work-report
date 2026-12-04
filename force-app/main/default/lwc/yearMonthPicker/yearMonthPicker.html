@@ -26,32 +26,28 @@
     </div>
     <div lwc:if={hasError} class="error-message" role="alert">{errorMessage}</div>
 
-    <!-- 標準の日付カレンダーと同じ配置：上段は「‹ 年 ›」と年のプルダウン、中段は12か月、下段は中央に「今月」 -->
-    <div lwc:if={isOpen} class="month-panel" role="dialog" aria-label={label} tabindex="-1">
+    <!-- 上段は「‹ 年 ›」(真ん中の年を押すと年を選べる)、中段は12か月、下段は「先月」「今月」「来月」 -->
+    <div lwc:if={isOpen} class="month-panel" role="dialog" aria-label={label} tabindex="-1" onmousedown={handlePanelMouseDown}>
       <div class="panel-header">
         <div class="year-nav">
-          <lightning-button-icon
-            icon-name="utility:left"
-            variant="container"
-            alternative-text="前の年"
-            disabled={isMinYear}
-            onclick={handlePrevYear}
-          ></lightning-button-icon>
-          <h2 class="year-title" aria-live="assertive">{viewYear}年</h2>
-          <lightning-button-icon
-            icon-name="utility:right"
-            variant="container"
-            alternative-text="次の年"
-            disabled={isMaxYear}
-            onclick={handleNextYear}
-          ></lightning-button-icon>
-        </div>
-        <div class="year-select-wrapper">
-          <select class="year-select" aria-label="年を選択" onchange={handleYearSelect}>
-            <template for:each={yearOptions} for:item="option">
-              <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
-            </template>
-          </select>
+          <!-- 月のボタンと同じく普通の button にする(lightning-button-icon は LWRサイトで押しても効かないことがあるため)
+               1970年では ◀、来年では ▶ を押せなくする -->
+          <button type="button" class="nav-button" title="前の年" aria-label="前の年" disabled={isFirstYear} data-step="-1" onclick={handleYearStep}>
+            <lightning-icon icon-name="utility:left" size="x-small" alternative-text="前の年"></lightning-icon>
+          </button>
+          <!-- 表示中の年。押すと年の一覧から選べる(見た目は文字だけのプルダウン)
+               一覧は標準の日付カレンダーと同じく年の数字だけにし、「年」は後ろに重ねて表示する(押すとプルダウンが開く) -->
+          <div class="year-title-wrapper">
+            <select class="year-title" aria-label="年を選択" aria-live="assertive" onchange={handleYearSelect}>
+              <template for:each={yearOptions} for:item="option">
+                <option key={option.value} value={option.value} selected={option.selected}>{option.label}</option>
+              </template>
+            </select>
+            <span class="year-suffix" aria-hidden="true">年</span>
+          </div>
+          <button type="button" class="nav-button" title="次の年" aria-label="次の年" disabled={isLastYear} data-step="1" onclick={handleYearStep}>
+            <lightning-icon icon-name="utility:right" size="x-small" alternative-text="次の年"></lightning-icon>
+          </button>
         </div>
       </div>
 
@@ -72,7 +68,12 @@
       </div>
 
       <div class="panel-footer">
-        <button class="link-button" disabled={isThisMonthDisabled} onclick={handleThisMonth}>今月</button>
+        <!-- 先月・今月・来月をすぐ選べる(選べる範囲外の月は押せない) -->
+        <template for:each={shortcuts} for:item="item">
+          <button key={item.key} type="button" class="link-button" data-key={item.key} disabled={item.disabled} onclick={handleShortcut}>
+            {item.label}
+          </button>
+        </template>
       </div>
     </div>
   </div>

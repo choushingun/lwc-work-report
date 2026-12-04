@@ -2,6 +2,8 @@ import { LightningElement, api } from 'lwc';
 
 // 選べる範囲の下限の初期値(1950年01月)。上限の初期値は今月
 const DEFAULT_MIN = '195001';
+// 年のプルダウンの最初の年(最後は来年)
+const YEAR_OPTION_FIRST = 1970;
 const YEAR_MONTH_PATTERN = /^(\d{4})(0[1-9]|1[0-2])$/;
 const REQUIRED_ERROR_MESSAGE = 'この項目を入力してください。';
 // 直接入力の形式(年4桁 + 区切り(なし・/・-・.・年) + 月1～2桁 + 「月」(任意))
@@ -35,7 +37,7 @@ function normalize(text) {
 /**
  * 年月選択(年月カレンダー)
  *
- * 入力欄に年月を直接入力するか、カレンダーを開いて年を ‹ › で切り替えて12か月から選ぶ。
+ * 入力欄に年月を直接入力するか、カレンダーを開いて年を ‹ › か真ん中の年(プルダウン)で切り替えて12か月から選ぶ。
  * 直接入力は「202004」「2020/4」「2020-04」「2020年4月」などを受け付ける(全角数字も可)。
  * value は年月の文字列(yyyyMM。例：202004)。
  * 選択・入力・クリアしたら change イベントの detail.value に年月(クリアは空文字)を渡す。
@@ -139,27 +141,44 @@ export default class YearMonthPicker extends LightningElement {
     return String(this.isOpen);
   }
 
-  get isMinYear() {
-    return this.viewYear <= this.minYearValue;
+  // 年のプルダウン・矢印で表示できる年(1970年～来年)
+  get firstYear() {
+    return YEAR_OPTION_FIRST;
   }
 
-  get isMaxYear() {
-    return this.viewYear >= this.maxYearValue;
+  get lastYear() {
+    return new Date().getFullYear() + 1;
   }
 
-  // 今月が選べる範囲外の場合は「今月」ボタンを押せなくする
-  get isThisMonthDisabled() {
-    const now = new Date();
-    return !this.isInRange(now.getFullYear(), now.getMonth() + 1);
+  // 1970年では ◀、来年では ▶ を押せなくする
+  get isFirstYear() {
+    return this.viewYear <= this.firstYear;
   }
 
-  // 年のプルダウンの選択肢(新しい年から。表示中の年を選択状態にする)
+  get isLastYear() {
+    return this.viewYear >= this.lastYear;
+  }
+
+  // 年のプルダウンの選択肢(標準の日付カレンダーと同じく古い年から並べ、年の数字だけを表示する)
   get yearOptions() {
     const options = [];
-    for (let year = this.maxYearValue; year >= this.minYearValue; year--) {
+    for (let year = this.firstYear; year <= this.lastYear; year++) {
       options.push({ value: String(year), label: String(year), selected: year === this.viewYear });
     }
     return options;
+  }
+
+  // 下段の「先月」「今月」「来月」(選べる範囲外の月は押せなくする)
+  get shortcuts() {
+    const now = new Date();
+    return [
+      { key: '-1', label: '先月' },
+      { key: '0', label: '今月' },
+      { key: '1', label: '来月' }
+    ].map((item) => {
+      const date = new Date(now.getFullYear(), now.getMonth() + Number(item.key), 1);
+      return { ...item, disabled: !this.isInRange(date.getFullYear(), date.getMonth() + 1) };
+    });
   }
 
   // 表示中の年の12か月(選択中の月は強調し、範囲外の月は選べなくする)
@@ -200,19 +219,26 @@ export default class YearMonthPicker extends LightningElement {
     }
     // 選択中の年(未選択は今年)のカレンダーを開く
     const year = this.year ?? new Date().getFullYear();
-    this.viewYear = Math.min(Math.max(year, this.minYearValue), this.maxYearValue);
+    this.viewYear = Math.min(Math.max(year, this.minYearValue, this.firstYear), this.maxYearValue, this.lastYear);
     this.isOpen = true;
   }
 
-  handlePrevYear() {
-    this.viewYear = Math.max(this.viewYear - 1, this.minYearValue);
+  // カレンダーの中でマウスボタンを押してもフォーカスを動かさない(入力欄に残す)
+  // PCではボタンにフォーカスが移ると、その時点でカレンダーが閉じて click が届かないことがあるため
+  // 年のプルダウンは開けるようにそのままにする
+  handlePanelMouseDown(event) {
+    if (event.target.tagName !== 'SELECT') {
+      event.preventDefault();
+    }
   }
 
-  handleNextYear() {
-    this.viewYear = Math.min(this.viewYear + 1, this.maxYearValue);
+  // ◀ ▶ で前の年・次の年を表示する(1970年～来年)
+  handleYearStep(event) {
+    const year = this.viewYear + Number(event.currentTarget.dataset.step);
+    this.viewYear = Math.min(Math.max(year, this.firstYear), this.lastYear);
   }
 
-  // 年のプルダウンで表示する年を切り替える(標準の日付カレンダーと同じ)
+  // 真ん中の年(プルダウン)で表示する年を切り替える
   handleYearSelect(event) {
     this.viewYear = Number(event.target.value);
   }
@@ -221,9 +247,11 @@ export default class YearMonthPicker extends LightningElement {
     this.select(this.viewYear, Number(event.currentTarget.dataset.month));
   }
 
-  handleThisMonth() {
+  // 先月・今月・来月を選ぶ(data-key は今月からのずれ)
+  handleShortcut(event) {
     const now = new Date();
-    this.select(now.getFullYear(), now.getMonth() + 1);
+    const date = new Date(now.getFullYear(), now.getMonth() + Number(event.currentTarget.dataset.key), 1);
+    this.select(date.getFullYear(), date.getMonth() + 1);
   }
 
   // 入力欄で Enter キーを押したら入力を確定し、↓キーでカレンダーを開く
