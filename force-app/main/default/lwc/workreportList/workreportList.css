@@ -75,3 +75,14 @@
 .card-body {
   padding-bottom: 1.5rem;
 }
+
+/* 項目名の横のヘルプ(勤務表画面の総労働時間と同じ見た目) */
+.help-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.help {
+  margin-left: 0.25rem;
+  transform: translateY(-0.1875rem) scale(1.1);
+}

@@ -34,7 +34,16 @@
                 <th scope="col" class="slds-text-align_right slds-show_medium">勤務日数</th>
                 <th scope="col" class="slds-text-align_right slds-show_medium">標準時間</th>
                 <th scope="col" class="slds-text-align_right">時間</th>
-                <th scope="col" class="slds-text-align_right slds-show_medium">残業(不足)時間</th>
+                <!-- 標準時間との差。プラスは残業、マイナス(赤字)は不足 -->
+                <th scope="col" class="slds-text-align_right slds-show_medium">
+                  <span class="help-label">
+                    過不足時間
+                    <lightning-helptext
+                      class="help"
+                      content="標準時間との差です。プラスは残業時間、マイナス(赤字)は不足時間です。"
+                    ></lightning-helptext>
+                  </span>
+                </th>
                 <th scope="col" class="slds-text-align_center">状況</th>
                 <th scope="col" class="slds-show_medium">日付(申請/承認)</th>
               </tr>
