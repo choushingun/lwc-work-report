@@ -44,6 +44,8 @@ export default class Workreport extends NavigationMixin(LightningElement) {
   // 表示中のダイアログ(確認・処理結果を1つの共通ダイアログで切り替えて表示する。null は非表示)
   // { title, messages, confirmLabel, cancelLabel, isError, onConfirm(確定時の処理) }
   dialog = null;
+  // 勤務実績の備考のヒント({ text, style }。null は非表示)
+  rowTooltip = null;
   clockTitle = '午後2時までは出勤、以降は退勤と見なされます。\n徹夜など日を跨る場合は使用しないでください。';
 
   @wire(CurrentPageReference)
@@ -251,7 +253,8 @@ export default class Workreport extends NavigationMixin(LightningElement) {
     return this.worktimes.map((wt) => ({
       ...wt,
       dayLabel: wt.workDay?.replaceAll('-', '/'),
-      hasMemo: !!wt.memo,
+      // 備考ありのアイコンは休日など(土日祝・全休など作業時間0の日)のみ表示する。勤務日のコメントでは表示しない
+      hasMemo: !!wt.memo && (wt.isHoliday || !Number(wt.workHours)),
       rowClass: wt.workDay === today ? 'row-today' : '',
       weekClass: this.weekClass(wt),
       timeClass: wt.isSubmitCompany ? 'text-red' : '',
@@ -291,6 +294,24 @@ export default class Workreport extends NavigationMixin(LightningElement) {
 
   get hasWorktimes() {
     return this.worktimes.length > 0;
+  }
+
+  // 勤務実績の行にマウスを乗せたとき、備考があれば行の上にヒントを表示する
+  handleRowEnter(event) {
+    const memo = event.currentTarget.dataset.memo;
+    if (!memo) {
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    this.rowTooltip = {
+      text: memo,
+      // 吹き出しの下端を行の上端に合わせる(高さは備考の行数で変わるため、CSSで自分の高さ分だけ上にずらす)
+      style: `top: ${rect.top - 12}px; left: ${rect.left}px;`
+    };
+  }
+
+  handleRowLeave() {
+    this.rowTooltip = null;
   }
 
   // 土曜は青、日祝は赤

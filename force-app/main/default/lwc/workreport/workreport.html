@@ -77,7 +77,13 @@
                   </tr>
                   <tr>
                     <th scope="row" class="info-label">
-                      <span title="労働時間が下限を下回るまたは上限を越える場合、赤字で表示する">総労働時間</span>
+                      <span class="help-label">
+                        総労働時間
+                        <lightning-helptext
+                          class="help"
+                          content="労働時間が下限を下回るまたは上限を越える場合、赤字で表示する"
+                        ></lightning-helptext>
+                      </span>
                     </th>
                     <td><span class={totalWorkTimeClass}>{totalWorkTime}</span>時間</td>
                   </tr>
@@ -153,7 +159,13 @@
                 </thead>
                 <tbody>
                   <template for:each={firstHalfRows} for:item="wt">
-                    <tr key={wt.id} class={wt.rowClass} title={wt.memo}>
+                    <tr
+                      key={wt.id}
+                      class={wt.rowClass}
+                      data-memo={wt.memo}
+                      onmouseenter={handleRowEnter}
+                      onmouseleave={handleRowLeave}
+                    >
                       <td class="col-day">
                         {wt.dayLabel}
                         <lightning-icon
@@ -188,7 +200,13 @@
                 </thead>
                 <tbody>
                   <template for:each={secondHalfRows} for:item="wt">
-                    <tr key={wt.id} class={wt.rowClass} title={wt.memo}>
+                    <tr
+                      key={wt.id}
+                      class={wt.rowClass}
+                      data-memo={wt.memo}
+                      onmouseenter={handleRowEnter}
+                      onmouseleave={handleRowLeave}
+                    >
                       <td class="col-day">
                         {wt.dayLabel}
                         <lightning-icon
@@ -224,6 +242,15 @@
       </div>
     </lightning-card>
     <!-- 共通ダイアログ(月末締め確認・処理結果を切り替えて表示する) -->
+    <!-- 勤務実績の備考のヒント(総労働時間のヘルプと同じ見た目のポップアップで表示する) -->
+    <div
+      lwc:if={rowTooltip}
+      class="slds-popover slds-popover_tooltip slds-nubbin_bottom-left row-tooltip"
+      role="tooltip"
+      style={rowTooltip.style}
+    >
+      <div class="slds-popover__body">{rowTooltip.text}</div>
+    </div>
     <c-confirm-dialog
       lwc:if={dialog}
       title={dialog.title}
