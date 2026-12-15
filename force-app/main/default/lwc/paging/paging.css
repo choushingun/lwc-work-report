@@ -14,3 +14,14 @@
     display: none;
   }
 }
+
+/* 前へ・次へ：マウスで押した後はフォーカスの枠線を出さず、キーボード操作時のみ表示する */
+.page-button:focus {
+  outline: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.page-button:focus-visible {
+  box-shadow: 0 0 0 2px var(--dxp-g-brand, #0176d3);
+}

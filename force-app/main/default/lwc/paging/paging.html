@@ -13,9 +13,10 @@
       </div>
     </div>
     <div lwc:if={hasPaging} class="slds-no-flex slds-grid slds-grid_vertical-align-center">
-      <lightning-button variant="base" label="前へ" disabled={isFirstPage} onclick={handlePrevious}></lightning-button>
+      <!-- lightning-button はクリック後もフォーカスの枠線が残るため、SLDSのボタンを使う(枠線はキーボード操作時のみ表示) -->
+      <button class="slds-button page-button" disabled={isFirstPage} onclick={handlePrevious}>前へ</button>
       <span class="slds-m-horizontal_small">{pageNumber}/{totalPages}</span>
-      <lightning-button variant="base" label="次へ" disabled={isLastPage} onclick={handleNext}></lightning-button>
+      <button class="slds-button page-button" disabled={isLastPage} onclick={handleNext}>次へ</button>
     </div>
   </div>
 </template>
