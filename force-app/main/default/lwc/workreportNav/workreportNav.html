@@ -1,8 +1,8 @@
 <template>
-  <nav lwc:if={isLoggedIn} class="workreport-nav" aria-label="メニュー" onkeydown={handleKeyDown}>
-    <!-- 左側：写真(クリックで個人設定画面へ) -->
+  <nav lwc:if={isLoggedIn} class="workreport-nav" aria-label="ヘッダーメニュー" onkeydown={handleKeyDown}>
+    <!-- 写真(PCは左側に置き、クリックで個人設定画面へ。モバイルは右端に置き、タップで吹き出しを開く) -->
     <div class="nav-tools">
-      <button type="button" class="tool-button photo" title={photoTitle} onclick={handlePersonalSetting}>
+      <button type="button" class="tool-button photo" title={photoTitle} onclick={handlePhotoClick}>
         <img lwc:if={photoUrl} src={photoUrl} alt={photoTitle} />
         <lightning-icon
           lwc:else
@@ -12,24 +12,39 @@
           class="tool-icon"
         ></lightning-icon>
       </button>
+      <!-- モバイルのみ：写真の吹き出し(Salesforce標準画面のプロファイルのメニューと同じ) -->
+      <template lwc:if={isUserMenuOpen}>
+        <!-- 吹き出しの外をタップしたら閉じる -->
+        <div class="user-menu-backdrop" role="presentation" onclick={closeUserMenu}></div>
+        <div class="user-menu" role="dialog" aria-label="ユーザーメニュー">
+          <div class="user-menu-photo">
+            <img lwc:if={photoUrl} src={photoUrl} alt="" />
+            <lightning-icon lwc:else icon-name="utility:user" size="medium" class="tool-icon"></lightning-icon>
+          </div>
+          <div class="user-menu-body">
+            <p class="user-menu-name">{userName}</p>
+            <div class="user-menu-links">
+              <button type="button" class="user-menu-link" onclick={handlePersonalSetting}>個人設定</button>
+              <button type="button" class="user-menu-link" onclick={handlePasswordChange}>パスワード変更</button>
+              <button type="button" class="user-menu-link" data-url={logoutUrl} onclick={handleClick}>
+                ログアウト
+              </button>
+            </div>
+          </div>
+          <button type="button" class="tool-button user-menu-close" title="閉じる" onclick={closeUserMenu}>
+            <lightning-icon
+              icon-name="utility:close"
+              size="x-small"
+              alternative-text="閉じる"
+              class="tool-icon"
+            ></lightning-icon>
+          </button>
+        </div>
+      </template>
     </div>
 
-    <!-- 右側：メニュー(モバイルでは3本線のボタンで開閉し、開いたときはヘッダーの下に縦に並べる) -->
-    <button
-      type="button"
-      class="menu-button"
-      title={menuButtonTitle}
-      aria-expanded={menuExpanded}
-      onclick={handleMenuToggle}
-    >
-      <lightning-icon
-        icon-name={menuIconName}
-        size="small"
-        alternative-text={menuButtonTitle}
-        class="tool-icon"
-      ></lightning-icon>
-    </button>
-    <ul class={listClass}>
+    <!-- 右側：メニュー(モバイルでは画面の下のタブバー(workreportTabBar)に表示する) -->
+    <ul class="nav-list">
       <template for:each={menuItems} for:item="item">
         <li key={item.key}>
           <a
@@ -44,4 +59,20 @@
       </template>
     </ul>
   </nav>
+
+  <!-- パスワード変更ダイアログ(モバイルの写真の吹き出しから開く) -->
+  <c-password-change-dialog
+    lwc:if={showPasswordDialog}
+    onsuccess={handlePasswordSuccess}
+    onclose={handlePasswordDialogClose}
+  ></c-password-change-dialog>
+  <!-- パスワード変更の完了ダイアログ -->
+  <c-confirm-dialog
+    lwc:if={passwordMessage}
+    title="完了"
+    messages={passwordMessage}
+    confirm-label="OK"
+    onconfirm={handlePasswordMessageClose}
+    onclose={handlePasswordMessageClose}
+  ></c-confirm-dialog>
 </template>

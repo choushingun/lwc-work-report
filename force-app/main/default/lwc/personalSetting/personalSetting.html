@@ -107,7 +107,7 @@
           </lightning-layout>
         </div>
       </div>
-      <!-- 保存は画面の右下に置く(パスワード変更は別の操作のため右上に残す) -->
+      <!-- 保存は画面の右下に置く(パスワード変更は別の操作のため右上に置く。モバイルはヘッダーの写真の吹き出し) -->
       <div class="form-footer">
         <button class="slds-button slds-button_brand" disabled={isLoading} onclick={handleSave}>保存</button>
       </div>
@@ -127,9 +127,7 @@
     <!-- パスワード変更ダイアログ -->
     <c-password-change-dialog
       lwc:if={showPasswordDialog}
-      is-loading={isPasswordChanging}
-      error-message={passwordErrorMessage}
-      onsave={handlePasswordSave}
+      onsuccess={handlePasswordSuccess}
       onclose={handlePasswordDialogClose}
     ></c-password-change-dialog>
   </main>

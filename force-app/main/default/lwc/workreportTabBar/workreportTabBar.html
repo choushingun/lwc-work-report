@@ -1,0 +1,23 @@
+<template>
+  <!-- 画面の下に固定したタブバーに最後の内容が隠れないよう、同じ高さの余白をとる -->
+  <div lwc:if={isLoggedIn} class="tab-bar-space">
+    <nav class="tab-bar" aria-label="メニュー">
+      <ul class="tab-list">
+        <template for:each={tabs} for:item="tab">
+          <li key={tab.key} class="tab">
+            <a
+              href={tab.url}
+              class={tab.linkClass}
+              aria-current={tab.ariaCurrent}
+              data-url={tab.url}
+              onclick={handleClick}
+            >
+              <lightning-icon icon-name={tab.iconName} size="x-small" class="tab-icon"></lightning-icon>
+              <span class="tab-label">{tab.label}</span>
+            </a>
+          </li>
+        </template>
+      </ul>
+    </nav>
+  </div>
+</template>

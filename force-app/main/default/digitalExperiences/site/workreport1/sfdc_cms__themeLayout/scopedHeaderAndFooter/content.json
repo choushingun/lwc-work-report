@@ -26,7 +26,9 @@
           },
           "children" : [ {
             "children" : [ {
-              "attributes" : { },
+              "attributes" : {
+                "dxpStyle" : { }
+              },
               "definition" : "c:workreportNav",
               "id" : "6efc0546-b9ea-4bde-9b8c-57145efffadb",
               "type" : "component"
@@ -61,6 +63,12 @@
             "sectionVerticalAlign" : "flex-start"
           },
           "children" : [ {
+            "children" : [ {
+              "attributes" : { },
+              "definition" : "c:workreportTabBar",
+              "id" : "3f0b6c52-7d1e-4c8a-9a54-1be2c7d90e36",
+              "type" : "component"
+            } ],
             "id" : "0ceddf31-9001-43db-a284-d900ac6113fe",
             "name" : "footerSection",
             "title" : "テーマのフッター",

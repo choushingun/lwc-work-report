@@ -2,14 +2,10 @@ import { LightningElement } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import getSetting from '@salesforce/apex/PersonalSettingController.getSetting';
 import saveSetting from '@salesforce/apex/PersonalSettingController.saveSetting';
-import changePassword from '@salesforce/apex/PersonalSettingController.changePassword';
 import { getSessionKey, isSessionInvalidError, notifyProfileChange, redirectToLogin } from 'c/auth';
 import { setLeaveGuard, clearLeaveGuard } from 'c/leaveGuard';
 
 const SYSTEM_ERROR_MESSAGE = '処理に失敗しました。時間をおいて再度お試しください。';
-// 現在のパスワードの不一致・ロック中(ログインと同じく、続けて5回間違えると15分間ロックされる)
-const CURRENT_PASSWORD_ERROR_MESSAGE =
-  '現在のパスワードが正しくありません。続けて5回間違えると、15分間ログイン・パスワード変更ができなくなります。';
 // 登録できる写真の形式と最大サイズ(Apex側と同じ)
 const PHOTO_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
 const PHOTO_MAX_BYTES = 1024 * 1024;
@@ -52,10 +48,8 @@ export default class PersonalSetting extends NavigationMixin(LightningElement) {
     }
   };
 
-  // パスワード変更ダイアログの表示・処理中・エラーメッセージ
+  // パスワード変更ダイアログの表示
   showPasswordDialog = false;
-  isPasswordChanging = false;
-  passwordErrorMessage = '';
   photoAccept = PHOTO_CONTENT_TYPES.join(',');
 
   connectedCallback() {
@@ -138,11 +132,9 @@ export default class PersonalSetting extends NavigationMixin(LightningElement) {
     reader.readAsDataURL(file);
   }
 
-  // カード右上のボタン(モバイルは先頭のボタンと▼メニューで表示する。name は押したときに呼ぶ処理)
+  // カード右上のボタン(モバイルではヘッダーの写真の吹き出しに入れるため表示しない。name は押したときに呼ぶ処理)
   get headerActions() {
-    return [
-      { name: 'handlePasswordChange', label: 'パスワード変更', disabled: this.isLoading }
-    ];
+    return [{ name: 'handlePasswordChange', label: 'パスワード変更', disabled: this.isLoading, mobileHidden: true }];
   }
 
   handleHeaderAction(event) {
@@ -190,32 +182,13 @@ export default class PersonalSetting extends NavigationMixin(LightningElement) {
     if (this.isLoading) {
       return;
     }
-    this.passwordErrorMessage = '';
     this.showPasswordDialog = true;
   }
 
-  // パスワード変更(エラーはパスワード変更ダイアログ内に表示し、成功したら閉じて完了ダイアログを表示する)
-  async handlePasswordSave(event) {
-    const { currentPassword, newPassword } = event.detail;
-    this.passwordErrorMessage = '';
-    this.isPasswordChanging = true;
-    try {
-      const message = await changePassword({ sessionKey: getSessionKey(), currentPassword, newPassword });
-      if (!message) {
-        this.passwordErrorMessage = CURRENT_PASSWORD_ERROR_MESSAGE;
-        return;
-      }
-      this.showPasswordDialog = false;
-      this.openResultDialog(message, false);
-    } catch (error) {
-      if (isSessionInvalidError(error)) {
-        redirectToLogin(this);
-        return;
-      }
-      this.passwordErrorMessage = error?.body?.message || SYSTEM_ERROR_MESSAGE;
-    } finally {
-      this.isPasswordChanging = false;
-    }
+  // パスワードを変更したら、ダイアログを閉じて完了ダイアログを表示する
+  handlePasswordSuccess(event) {
+    this.showPasswordDialog = false;
+    this.openResultDialog(event.detail.message, false);
   }
 
   handlePasswordDialogClose() {

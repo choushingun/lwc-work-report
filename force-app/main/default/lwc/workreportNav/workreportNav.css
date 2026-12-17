@@ -1,4 +1,4 @@
-/* 左に写真、右にメニューを並べる(モバイルではメニューを3本線のボタンにまとめる) */
+/* 左に写真、右にメニューを並べる(モバイルではメニューを画面の下のタブバー(workreportTabBar)に表示する) */
 .workreport-nav {
   display: flex;
   flex-wrap: wrap;
@@ -16,7 +16,7 @@
   padding-left: 0.5rem;
 }
 
-/* 写真は正方形に切り抜く(縦横比は保ったまま中央に合わせる。クリックで個人設定画面へ) */
+/* 写真は正方形に切り抜く(縦横比は保ったまま中央に合わせる。PCはクリックで個人設定画面へ、モバイルは吹き出しを開く) */
 .photo {
   display: inline-flex;
   align-items: center;
@@ -51,20 +51,10 @@
   --slds-c-icon-color-foreground-default: #444444;
 }
 
-/* 3本線のメニューボタンはモバイルのみ表示する */
-.menu-button {
+/* 写真の吹き出し(個人設定・パスワード変更・ログアウト)はモバイルのみ表示する */
+.user-menu,
+.user-menu-backdrop {
   display: none;
-  align-items: center;
-  justify-content: center;
-  margin-left: auto;
-  padding: 0.25rem;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.menu-button:hover .tool-icon {
-  --slds-c-icon-color-foreground-default: #444444;
 }
 
 /* メニューは右寄せで横に並べる(画面幅が狭い場合は折り返す) */
@@ -108,51 +98,116 @@
   border-bottom-color: #0176d3;
 }
 
-/* モバイル(幅 48em 未満)：メニューは3本線のボタンで開き、ヘッダーの下に縦に並べる */
+/* モバイル(幅 48em 未満)：メニューは画面の下のタブバーに表示し、右上の写真の吹き出しに個人設定・パスワード変更・ログアウトを入れる
+   (Salesforce標準画面と同じ) */
 @media (max-width: 47.9375em) {
-  .menu-button {
-    display: inline-flex;
-  }
-
   .nav-list {
     display: none;
   }
 
-  .nav-list.nav-list_open {
+  .nav-tools {
+    position: relative;
+    margin-left: auto;
+    padding-left: 0;
+  }
+
+  .photo {
+    border-radius: 50%;
+  }
+
+  .user-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+  }
+
+  .user-menu {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    right: -0.5rem;
+    box-sizing: border-box;
+    width: 18rem;
+    max-width: calc(100vw - 2rem);
+    padding: 1rem;
+    background-color: #ffffff;
+    border: 1px solid #c9c9c9;
+    border-radius: 0.25rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
+  }
+
+  /* 写真を指す三角(写真(幅2rem)の中央に合わせる) */
+  .user-menu::before {
+    content: '';
+    position: absolute;
+    top: -0.5rem;
+    right: 1rem;
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    background-color: #ffffff;
+    border: 1px solid #c9c9c9;
+    border-right: 0;
+    border-bottom: 0;
+    transform: rotate(45deg);
+  }
+
+  .user-menu-photo {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    overflow: hidden;
+    background-color: #f3f3f3;
+    border-radius: 50%;
+  }
+
+  .user-menu-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .user-menu-body {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .user-menu-name {
+    margin: 0;
+    color: #181818;
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .user-menu-links {
     display: flex;
     flex-direction: column;
-    flex-basis: 100%;
-    gap: 0;
-    margin: 0 -1rem -0.5rem;
-    border-top: 1px solid #e5e5e5;
+    align-items: flex-start;
   }
 
-  .nav-list .nav-item,
-  .nav-list .nav-item:link,
-  .nav-list .nav-item:visited,
-  .nav-list .nav-item:hover,
-  .nav-list .nav-item:focus,
-  .nav-list .nav-item:active {
-    display: block;
-    padding: 0.75rem 1.5rem;
-    border-bottom: 1px solid #e5e5e5;
-    border-left: 3px solid transparent;
+  /* 文字はリンクの見た目にし、タップしやすいよう上下に余白をとる */
+  .user-menu-link {
+    padding: 0.5rem 0;
+    border: 0;
+    white-space: nowrap;
+    background: transparent;
+    color: #0176d3;
+    font: inherit;
+    cursor: pointer;
   }
 
-  /* マウスを乗せた項目は背景をグレーにする */
-  .nav-list .nav-item:hover,
-  .nav-list .nav-item:focus {
-    border-bottom-color: #e5e5e5;
-    background-color: #f3f3f3;
+  .user-menu-link:hover,
+  .user-menu-link:focus {
+    text-decoration: underline;
   }
 
-  /* 表示中の画面の項目は左に青い線を付ける */
-  .nav-list .nav-item_active,
-  .nav-list .nav-item_active:link,
-  .nav-list .nav-item_active:visited,
-  .nav-list .nav-item_active:hover,
-  .nav-list .nav-item_active:focus {
-    border-bottom-color: #e5e5e5;
-    border-left-color: #0176d3;
+  .user-menu-close {
+    flex: none;
+    padding: 0.25rem;
   }
 }

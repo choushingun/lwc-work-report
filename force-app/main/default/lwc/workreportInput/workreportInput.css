@@ -40,6 +40,13 @@
   font-weight: normal;
 }
 
+/* モバイル(幅 48em 未満)：サイト共通のCSSがlegendの下に余白(1rem)をとるため、他の項目ラベルと同じ余白にする */
+@media (max-width: 47.9375em) {
+  .slds-form-element__legend {
+    margin-bottom: 0.125rem;
+  }
+}
+
 /* 行と行の間に薄い線を引く(履歴書の基本情報画面と同じ)
    項目の下の余白(SLDS既定)は線の上だけに空くため、項目側の余白をなくして行の上下に同じ余白をとる */
 .form-row {
@@ -72,31 +79,41 @@
 }
 
 /* 参照のみの行(勤務表自社送付先・上長)：項目名(左1/3)と値を横に並べ、両方を行の上下中央に置く(個人設定画面と同じ)
-   値は入力欄と同じ高さ(2rem)にして、入力欄のある行と行の高さをそろえる */
-.static-row {
-  display: flex;
-  align-items: center;
+   値は入力欄と同じ高さ(2rem)にして、入力欄のある行と行の高さをそろえる
+   モバイル(幅 48em 未満)では他の項目と同じく、項目名の下に値を置く(SLDS既定の並び) */
+@media (min-width: 48em) {
+  .static-row {
+    display: flex;
+    align-items: center;
+  }
+
+  .static-row > .slds-form-element__label {
+    float: none;
+    flex: 0 0 33%;
+    max-width: 33%;
+    margin: 0;
+    padding-top: 0;
+  }
+
+  .static-row > .slds-form-element__control {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-left: 0;
+  }
+
+  .static-row .slds-form-element__static {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0;
+  }
 }
 
-.static-row > .slds-form-element__label {
-  float: none;
-  flex: 0 0 33%;
-  max-width: 33%;
-  margin: 0;
-  padding-top: 0;
-}
-
-.static-row > .slds-form-element__control {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding-left: 0;
-}
-
-.static-row .slds-form-element__static {
-  display: flex;
-  align-items: center;
-  min-height: 2rem;
-  padding: 0;
+/* モバイル(幅 48em 未満)：参照のみの値が空の場合は、値の分の高さ(SLDS既定の最小の高さ)をとらず項目名だけにする */
+@media (max-width: 47.9375em) {
+  .static-row .slds-form-element__static:empty {
+    display: none;
+  }
 }
 
 /* ヘルプのマークは項目名の右に置き、項目名と上下中央にそろえる
