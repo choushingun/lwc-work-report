@@ -45,7 +45,7 @@ export default class Workreport extends NavigationMixin(LightningElement) {
   // { title, messages, confirmLabel, cancelLabel, isError, onConfirm(確定時の処理) }
   dialog = null;
   // 勤務実績の備考のヒント({ text, style }。null は非表示)
-  rowTooltip = null;
+  memoTooltip = null;
   clockTitle = '午後2時までは出勤、以降は退勤と見なされます。\n徹夜など日を跨る場合は使用しないでください。';
 
   @wire(CurrentPageReference)
@@ -111,13 +111,13 @@ export default class Workreport extends NavigationMixin(LightningElement) {
   get workHours() {
     const r = this.report;
     // 勤務開始・終了時間は HHmm
-    const format = (time) => (time ? `${time.slice(0, 2)}時${time.slice(2, 4)}分` : '');
+    const format = (time) => (time ? `${time.slice(0, 2)}:${time.slice(2, 4)}` : '');
     return `${format(r.WorkStart__c)}～${format(r.WorkEnd__c)}`;
   }
 
   get standardHours() {
     const r = this.report;
-    return `${r.UndertimeWork__c ?? ''}時間～${r.OvertimeWork__c ?? ''}時間`;
+    return `${r.UndertimeWork__c ?? ''}h～${r.OvertimeWork__c ?? ''}h`;
   }
 
   get reportTo() {
@@ -250,17 +250,20 @@ export default class Workreport extends NavigationMixin(LightningElement) {
   // 勤務実績を前半・後半の2列に分けて表示する
   get worktimeRows() {
     const today = this.todayString();
-    return this.worktimes.map((wt) => ({
-      ...wt,
-      dayLabel: wt.workDay?.replaceAll('-', '/'),
+    return this.worktimes.map((wt) => {
       // 備考ありのアイコンは休日など(土日祝・全休など作業時間0の日)のみ表示する。勤務日のコメントでは表示しない
-      hasMemo: !!wt.memo && (wt.isHoliday || !Number(wt.workHours)),
-      rowClass: wt.workDay === today ? 'row-today' : '',
-      weekClass: this.weekClass(wt),
-      timeClass: wt.isSubmitCompany ? 'text-red' : '',
-      // 作業時間は小数点以下2桁で表示する
-      workHoursLabel: Number(wt.workHours ?? 0).toFixed(2)
-    }));
+      const hasMemo = !!wt.memo && (wt.isHoliday || !Number(wt.workHours));
+      return {
+        ...wt,
+        dayLabel: wt.workDay?.replaceAll('-', '/'),
+        hasMemo,
+        rowClass: wt.workDay === today ? 'row-today' : '',
+        weekClass: this.weekClass(wt),
+        timeClass: wt.isSubmitCompany ? 'text-red' : '',
+        // 作業時間は小数点以下2桁で表示する
+        workHoursLabel: Number(wt.workHours ?? 0).toFixed(2)
+      };
+    });
   }
 
   get firstHalfRows() {
@@ -296,22 +299,23 @@ export default class Workreport extends NavigationMixin(LightningElement) {
     return this.worktimes.length > 0;
   }
 
-  // 勤務実績の行にマウスを乗せたとき、備考があれば行の上にヒントを表示する
-  handleRowEnter(event) {
+  // 備考ありのアイコンにマウスを乗せたとき、アイコンの上に備考のヒントを表示する
+  handleMemoEnter(event) {
     const memo = event.currentTarget.dataset.memo;
     if (!memo) {
       return;
     }
     const rect = event.currentTarget.getBoundingClientRect();
-    this.rowTooltip = {
+    this.memoTooltip = {
       text: memo,
-      // 吹き出しの下端を行の上端に合わせる(高さは備考の行数で変わるため、CSSで自分の高さ分だけ上にずらす)
-      style: `top: ${rect.top - 12}px; left: ${rect.left}px;`
+      // 吹き出しの下端をアイコンの上端に合わせ、吹き出しの矢印(左から約1.5rem)がアイコンを指すようにする
+      // (高さは備考の行数で変わるため、CSSで自分の高さ分だけ上にずらす)
+      style: `top: ${rect.top - 12}px; left: ${rect.left + rect.width / 2 - 24}px;`
     };
   }
 
-  handleRowLeave() {
-    this.rowTooltip = null;
+  handleMemoLeave() {
+    this.memoTooltip = null;
   }
 
   // 土曜は青、日祝は赤

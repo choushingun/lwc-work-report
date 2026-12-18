@@ -12,4 +12,17 @@ html {
 
 body {
     margin: 0;
+    /* 全画面共通：文字の上でもマウスの形を矢印にする(既定はI形。リンク・ボタンは指の形、入力欄はI形のまま) */
+    cursor: default;
+}
+
+/* 選択リスト(lightning-combobox)の欄も矢印にする(SLDS既定は指の形。標準部品の内側のため、画面のCSSではなくここで指定する) */
+lightning-combobox button.slds-combobox__input.slds-input_faux {
+    cursor: default;
+}
+
+/* 日付の入力欄(lightning-input の type="date")：カレンダーを開いたときに欄の下に出る「形式: 2024/12/31」は、
+   カレンダーに隠れて見えず、行の高さだけが増えるため表示しない(入力エラーの文はこれまでどおり表示する) */
+lightning-datepicker [data-date-format] {
+    display: none;
 }

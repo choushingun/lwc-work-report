@@ -115,9 +115,12 @@ export default class ApprovalList extends NavigationMixin(LightningElement) {
   }
 
   // 勤務表名は末尾の「勤務表」を除いて表示する(例：山田太郎2026年11月)
+  // No.はページをまたいだ通し番号にする(勤務表一覧と同じ)
   get displayReports() {
-    return this.pageReports.map((r) => ({
+    const start = (this.pageNumber - 1) * this.pageSize;
+    return this.pageReports.map((r, index) => ({
       ...r,
+      no: start + index + 1,
       displayName: (r.Name ?? '').replace(/勤務表$/, ''),
       isSelected: this.selectedIds.has(r.Id)
     }));

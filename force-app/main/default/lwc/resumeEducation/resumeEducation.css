@@ -81,7 +81,7 @@
   --year-month-picker-max-width: none;
 }
 
-/* 資格・トレーニングの表：№・獲得年月・内容・削除は固定幅、備考は残りの幅にする(狭い画面は横スクロール) */
+/* 資格・トレーニングの表：No.・獲得年月・内容・削除は固定幅、備考は残りの幅にする(狭い画面は横スクロール) */
 .input-table {
   table-layout: fixed;
   min-width: 40rem;

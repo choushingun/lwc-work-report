@@ -159,21 +159,19 @@
                 </thead>
                 <tbody>
                   <template for:each={firstHalfRows} for:item="wt">
-                    <tr
-                      key={wt.id}
-                      class={wt.rowClass}
-                      data-memo={wt.memo}
-                      onmouseenter={handleRowEnter}
-                      onmouseleave={handleRowLeave}
-                    >
+                    <tr key={wt.id} class={wt.rowClass}>
                       <td class="col-day">
                         {wt.dayLabel}
+                        <!-- 備考のヒントは備考ありのアイコンにマウスを乗せたときだけ表示する -->
                         <lightning-icon
                           lwc:if={wt.hasMemo}
                           icon-name="utility:info"
                           alternative-text="備考あり"
                           size="xx-small"
                           class="memo-icon slds-m-left_xx-small"
+                          data-memo={wt.memo}
+                          onmouseenter={handleMemoEnter}
+                          onmouseleave={handleMemoLeave}
                         ></lightning-icon>
                       </td>
                       <td class="slds-text-align_center col-week"><span class={wt.weekClass}>{wt.week}</span></td>
@@ -200,21 +198,19 @@
                 </thead>
                 <tbody>
                   <template for:each={secondHalfRows} for:item="wt">
-                    <tr
-                      key={wt.id}
-                      class={wt.rowClass}
-                      data-memo={wt.memo}
-                      onmouseenter={handleRowEnter}
-                      onmouseleave={handleRowLeave}
-                    >
+                    <tr key={wt.id} class={wt.rowClass}>
                       <td class="col-day">
                         {wt.dayLabel}
+                        <!-- 備考のヒントは備考ありのアイコンにマウスを乗せたときだけ表示する -->
                         <lightning-icon
                           lwc:if={wt.hasMemo}
                           icon-name="utility:info"
                           alternative-text="備考あり"
                           size="xx-small"
                           class="memo-icon slds-m-left_xx-small"
+                          data-memo={wt.memo}
+                          onmouseenter={handleMemoEnter}
+                          onmouseleave={handleMemoLeave}
                         ></lightning-icon>
                       </td>
                       <td class="slds-text-align_center col-week"><span class={wt.weekClass}>{wt.week}</span></td>
@@ -244,12 +240,12 @@
     <!-- 共通ダイアログ(月末締め確認・処理結果を切り替えて表示する) -->
     <!-- 勤務実績の備考のヒント(総労働時間のヘルプと同じ見た目のポップアップで表示する) -->
     <div
-      lwc:if={rowTooltip}
-      class="slds-popover slds-popover_tooltip slds-nubbin_bottom-left row-tooltip"
+      lwc:if={memoTooltip}
+      class="slds-popover slds-popover_tooltip slds-nubbin_bottom-left memo-tooltip"
       role="tooltip"
-      style={rowTooltip.style}
+      style={memoTooltip.style}
     >
-      <div class="slds-popover__body">{rowTooltip.text}</div>
+      <div class="slds-popover__body">{memoTooltip.text}</div>
     </div>
     <c-confirm-dialog
       lwc:if={dialog}

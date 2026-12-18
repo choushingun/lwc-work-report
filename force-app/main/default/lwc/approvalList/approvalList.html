@@ -60,6 +60,8 @@
                     </div>
                   </div>
                 </th>
+                <!-- モバイルではNo.列を表示しない(勤務表一覧と同じ) -->
+                <th scope="col" class="slds-text-align_right col-no slds-show_medium">No.</th>
                 <th scope="col">勤務表名</th>
                 <th scope="col" class="slds-text-align_right slds-show_medium">勤務日数</th>
                 <th scope="col" class="slds-text-align_right slds-show_medium">標準時間</th>
@@ -89,6 +91,7 @@
                       </div>
                     </div>
                   </td>
+                  <td class="slds-text-align_right slds-show_medium">{report.no}</td>
                   <td>
                     <a href="#" data-id={report.Id} onclick={handleViewReport}>{report.displayName}</a>
                   </td>
