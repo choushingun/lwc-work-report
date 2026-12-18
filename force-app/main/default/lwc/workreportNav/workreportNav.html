@@ -1,5 +1,7 @@
 <template>
   <nav lwc:if={isLoggedIn} class="workreport-nav" aria-label="ヘッダーメニュー" onkeydown={handleKeyDown}>
+    <!-- モバイルのみ：左側にシステム名を表示する(PCは左に写真、右にメニューを表示する) -->
+    <span class="nav-brand">勤務表システム</span>
     <!-- 写真(PCは左側に置き、クリックで個人設定画面へ。モバイルは右端に置き、タップで吹き出しを開く) -->
     <div class="nav-tools">
       <button type="button" class="tool-button photo" title={photoTitle} onclick={handlePhotoClick}>

@@ -8,6 +8,11 @@
   padding: 0.5rem 1rem;
 }
 
+/* システム名はモバイルのみ表示する */
+.nav-brand {
+  display: none;
+}
+
 /* 写真は少し右に寄せる */
 .nav-tools {
   display: flex;
@@ -103,6 +108,15 @@
 @media (max-width: 47.9375em) {
   .nav-list {
     display: none;
+  }
+
+  /* システム名(左側。写真と上下中央をそろえる) */
+  .nav-brand {
+    display: block;
+    color: #181818;
+    font-size: 1.375rem;
+    font-weight: 700;
+    white-space: nowrap;
   }
 
   .nav-tools {
