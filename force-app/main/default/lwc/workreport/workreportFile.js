@@ -12,10 +12,10 @@ import WORKREPORT_TEMPLATE from '@salesforce/resourceUrl/Workreport';
 const DAY_ROW_OFFSET = 15;
 // 合計稼働時間の行
 const TOTAL_ROW = 47;
-// 曜日の背景色の見本(テンプレートの1～3日の曜日セル)
-const SATURDAY_FILL_CELL = 'B16';
-const HOLIDAY_FILL_CELL = 'B17';
-const WEEKDAY_FILL_CELL = 'B18';
+// 曜日の文字色の見本(テンプレートの1～3日の曜日セル。土曜は青、日祝は赤、平日は色なし)
+const SATURDAY_COLOR_CELL = 'B16';
+const HOLIDAY_COLOR_CELL = 'B17';
+const WEEKDAY_COLOR_CELL = 'B18';
 // Excelの時刻は1日を1とする数値で持つ
 const MINUTES_PER_DAY = 24 * 60;
 
@@ -46,11 +46,11 @@ function getMonth(report) {
 
 // 勤務実績(1日～月末)と合計稼働時間を書き込む
 function writeWorktimes(sheet, report, worktimes) {
-  // 書き込みで見本のセルも上書きするため、先に背景色を取得しておく
-  const fills = {
-    saturday: sheet.cell(SATURDAY_FILL_CELL).style('fill'),
-    holiday: sheet.cell(HOLIDAY_FILL_CELL).style('fill'),
-    weekday: sheet.cell(WEEKDAY_FILL_CELL).style('fill')
+  // 書き込みで見本のセルも上書きするため、先に文字色を取得しておく
+  const colors = {
+    saturday: sheet.cell(SATURDAY_COLOR_CELL).style('fontColor'),
+    holiday: sheet.cell(HOLIDAY_COLOR_CELL).style('fontColor'),
+    weekday: sheet.cell(WEEKDAY_COLOR_CELL).style('fontColor')
   };
   // プロジェクト1～3の稼働時間を書き込む列
   const projectColumns = [
@@ -70,7 +70,7 @@ function writeWorktimes(sheet, report, worktimes) {
     const row = sheet.row(DAY_ROW_OFFSET + day);
 
     // 曜日(土曜・日祝は色付け)
-    row.cell('B').value(wt.Week__c).style('fill', weekFill(wt, fills));
+    row.cell('B').value(wt.Week__c).style('fontColor', weekColor(wt, colors));
 
     // 休みの日は作業内容(備考)のみ
     if (wt.IsVacation__c) {
@@ -119,14 +119,14 @@ function writeReportInfo(sheet, report) {
   }
 }
 
-function weekFill(wt, fills) {
+function weekColor(wt, colors) {
   if (wt.Week__c === '土') {
-    return fills.saturday;
+    return colors.saturday;
   }
   if (wt.Week__c === '日' || wt.IsHoliday__c) {
-    return fills.holiday;
+    return colors.holiday;
   }
-  return fills.weekday;
+  return colors.weekday;
 }
 
 // "9:00" 形式の時刻を0時からの分に変換する(変換できない場合はnull)
